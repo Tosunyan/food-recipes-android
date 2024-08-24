@@ -1,5 +1,9 @@
 <resources>
 
+    <string name="see_more">See more</string>
+    <string name="see_less">See less</string>
+    <string name="ellipsis">…</string>
+
     <!-- Errors -->
     <string name="error_activity_not_found">No app was found to perform the action.</string>
 
