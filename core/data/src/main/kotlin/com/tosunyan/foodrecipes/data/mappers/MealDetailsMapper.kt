@@ -19,7 +19,10 @@ fun MealDetailsDto.toMealDetailsModel(): MealDetailsModel {
         name = strMeal,
         category = strCategory ?: "",
         region = strArea ?: "",
-        instructions = strInstructions.trim(),
+        instructions = strInstructions
+            .trim()
+            .replace("\r\n|\r\r|\n\n".toRegex(), "\n- ")
+            .trimEnd { it == '\n' || it == '\r' },
         thumbnail = strMealThumb,
         youtubeUrl = strYoutube.takeIf { !it.isNullOrBlank() },
         sourceUrl = strSource.takeIf { !it.isNullOrBlank() },
