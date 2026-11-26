@@ -1,10 +1,10 @@
 # Roadmap
 
 ## 1. Current Sprint
-- **SnackBar component**
-- **Saved-meal notification** – `depends-on: SnackBar component`. WIP: `feature/notificaiton`
-- **Un-save confirmation** – `depends-on: SnackBar component`. Prefer an **Undo** action over a
-  dialog.
+- **Unsaving leaves ingredients behind** – see *Bugs*.
+- **Network logging** – see *Quality / Architecture*.
+- **Hardcoded strings** – see *Quality / Styling / UX*.
+- **Tests** (stretch) – see *Integrations*.
 
 ## 2. Bugs
 - **Unsaving leaves ingredients behind** – ingredient IDs are random UUIDs, so unsaving a freshly
@@ -35,8 +35,13 @@
 - **Global mutable cache** – `HomeRepository` caches in a `companion object`. Move it to the
   instance or to Room.
 - **Database schema** – enable `exportSchema` and add a sample `Migration` with a test (showcase).
-- **Release network logging** – `LoggingInterceptor` buffers and logs full bodies in release, and
-  leaks the API key in the URL. Add it only when `BuildConfig.DEBUG`.
+- **Network logging** – `LoggingInterceptor` (shared by Retrofit and Ktor via one `OkHttpClient`)
+  logs the full URL twice, leaking the API key path segment, and buffers full response bodies in
+  release. Keep logging in release, but redesign it: a `Logger` abstraction (so Bugfender or
+  Crashlytics can plug in) and log levels (`BASIC` in release, `BODY` in debug). Log method,
+  endpoint relative to `BaseUrl`, query params, status, duration and size. Redact the key, auth
+  headers and sensitive JSON fields by default; cap body size; log request bodies once endpoints
+  have them. Test that the key never leaks.
 - **Release minification** – `isMinifyEnabled = false`. Enable R8 with keep rules.
 - **UI types in `BottomNavigationViewModel`** – it builds `Painter`s from a `Context` on every tab
   change. Use a `NavigationTab` enum with resource IDs and resolve them in the composable. Pass
@@ -51,8 +56,11 @@
 - **Logging** – replace `println` in repository `init` blocks with `logInfo`.
 
 ### Styling / UX
-- **Keyboard covers results** – `adjustNothing` with no `imePadding()`. Use `adjustResize` +
-  `imePadding()`.
+- **IME insets** – `adjustNothing` is fine today: Search is the only text field and clears focus on
+  any drag. Revisit (`adjustResize` + scoped `imePadding()`/`consumeWindowInsets`) when a screen
+  with a bottom-anchored input is added.
+- **Search bottom padding** – `SearchScreen` uses `bottom = 84.dp`, likely left over from a floating
+  bottom bar. Check and remove.
 - **Hardcoded strings** – `"Search"` (`SearchScreen`), `"MealImage"` (`MealDetailsScreen`). Move
   them to resources.
 - **Save icons** – the layout bounds are about 16–20dp (`clickable` after inner padding) and there
@@ -84,6 +92,12 @@
   and others.
 
 ## 6. Backlog
+**Deferred from the sprint** (needs work in another repository, so more hassle)
+- **SnackBar component**
+- **Saved-meal notification** – `depends-on: SnackBar component`. WIP: `feature/notificaiton`
+- **Un-save confirmation** – `depends-on: SnackBar component`. Prefer an **Undo** action over a
+  dialog.
+
 **Needs a backend** (`depends-on: Custom API`)
 - Authentication
 - Account/registration
