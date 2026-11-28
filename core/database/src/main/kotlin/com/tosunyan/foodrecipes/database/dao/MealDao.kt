@@ -1,7 +1,6 @@
 package com.tosunyan.foodrecipes.database.dao
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -16,8 +15,8 @@ interface MealDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(meal: MealEntity)
 
-    @Delete
-    suspend fun delete(meal: MealEntity)
+    @Query("DELETE FROM meals WHERE id = :id")
+    suspend fun deleteById(id: String)
 
     @Query("SELECT id FROM meals")
     suspend fun getMealIds(): List<String>

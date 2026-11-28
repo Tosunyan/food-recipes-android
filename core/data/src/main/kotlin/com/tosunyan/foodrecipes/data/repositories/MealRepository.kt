@@ -1,16 +1,18 @@
 package com.tosunyan.foodrecipes.data.repositories
 
+import androidx.room.withTransaction
 import com.tosunyan.foodrecipes.common.coroutines.DispatcherProvider
 import com.tosunyan.foodrecipes.common.coroutines.DispatcherScope
 import com.tosunyan.foodrecipes.common.coroutines.ioFlow
 import com.tosunyan.foodrecipes.common.coroutines.withIOResultOrDefault
 import com.tosunyan.foodrecipes.common.coroutines.withIOResultOrNull
+import com.tosunyan.foodrecipes.common.coroutines.withIOScope
+import com.tosunyan.foodrecipes.data.mappers.toIngredientEntities
 import com.tosunyan.foodrecipes.data.mappers.toMealDetailsList
 import com.tosunyan.foodrecipes.data.mappers.toMealDetailsModel
+import com.tosunyan.foodrecipes.data.mappers.toMealEntity
 import com.tosunyan.foodrecipes.data.mappers.toMealModels
 import com.tosunyan.foodrecipes.database.MealDatabase
-import com.tosunyan.foodrecipes.database.dao.IngredientDao
-import com.tosunyan.foodrecipes.database.dao.MealDao
 import com.tosunyan.foodrecipes.database.model.MealWithIngredients
 import com.tosunyan.foodrecipes.model.MealDetailsModel
 import com.tosunyan.foodrecipes.model.MealModel
@@ -73,9 +75,8 @@ class MealRepository(
     }
 
     suspend fun removeSavedMeal(meal: SaveableMeal) {
-        when (meal) {
-            is MealDetailsModel -> removeSavedMeal(meal)
-            is MealModel -> removeSavedMeal(meal)
+        withIOScope {
+            database.mealDao.deleteById(meal.id)
         }
     }
 
@@ -94,15 +95,6 @@ class MealRepository(
         insertMealWithIngredients(mealDetails)
     }
 
-    private suspend fun removeSavedMeal(mealModel: MealModel) {
-        getMealDetailsWithoutSavedStatus(mealModel.id)
-            ?.let { removeSavedMeal(it) }
-    }
-
-    private suspend fun removeSavedMeal(mealDetails: MealDetailsModel) {
-        deleteMealWithIngredients(mealDetails)
-    }
-
     private suspend fun getMealDetailsWithoutSavedStatus(id: String): MealDetailsModel? {
         return withIOResultOrNull {
             apiService.getMealDetails(id).toMealDetailsModel()
@@ -110,20 +102,14 @@ class MealRepository(
     }
 
     private suspend fun insertMealWithIngredients(mealDetails: MealDetailsModel) {
-        mealWithIngredientsTransaction(
-            database = database,
-            mealDetails = mealDetails,
-            mealTransaction = MealDao::insert,
-            ingredientsTransaction = IngredientDao::insert
-        )
-    }
+        withIOScope {
+            val mealEntity = mealDetails.toMealEntity()
+            val ingredientEntities = mealDetails.toIngredientEntities()
 
-    private suspend fun deleteMealWithIngredients(mealDetails: MealDetailsModel) {
-        mealWithIngredientsTransaction(
-            database = database,
-            mealDetails = mealDetails,
-            mealTransaction = MealDao::delete,
-            ingredientsTransaction = IngredientDao::delete
-        )
+            database.withTransaction {
+                database.mealDao.insert(mealEntity)
+                database.ingredientDao.insert(ingredientEntities)
+            }
+        }
     }
 }

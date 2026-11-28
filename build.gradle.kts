@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.parcelize) apply false
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.ksp)
+    alias(libs.plugins.room) apply false
     alias(libs.plugins.kotlin.jvm) apply false
 
     alias(libs.plugins.google.services) apply false

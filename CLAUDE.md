@@ -59,14 +59,29 @@ Features must not depend on `core:network` or `core:database` directly — go th
   in `RepositoryModule`.
 - **New API endpoints**: add to `ApiService` with Retrofit annotations (`RetrofitClient` delegates
   via `retrofit.create()`) **and** implement manually in `KtorClient`.
-- **Room**: database `version = 1` with destructive fallback migration; bump the version when
-  changing entities.
+- **Room**: bump the database `version` when changing entities, commit the exported schema
+  (`core/database/schemas`) and add a `Migration` with a test; the destructive fallback only covers
+  versions without one. Create migrations with the `Migration(from, to) { db -> … }` factory
+  function, not an `object : Migration(…)` subclass, and name them `Migration1To2`.
+- **Constants and enums**: name constants and enum entries in `SentenceCaps` (`MaxRetries`), not
+  `ALL_CAPS`.
+- **Declarations**: always put an empty line after a class, object or companion object opening
+  line (except enums: entries follow directly).
 - **Dependencies**: always add via `gradle/libs.versions.toml` and reference as `libs.*`; reference
   modules with type-safe accessors (`projects.core.data`).
 - **Formatting**: follow the Kotlin coding conventions; keep lines (code and Markdown) within 100
   characters.
 - **Comments**: only where the intent is unclear or the code is complex. Don't comment code that
   explains itself.
+- **Tests**:
+  - Name tests `method action result for/when case`. In JVM unit tests write it in backticks with
+    spaces, e.g. ``migrate keeps linked ingredients when a meal exists``. Instrumentation tests
+    use the same words in camelCase (`migrateKeepsLinkedIngredientsWhenMealExists`) while
+    `minSdk` < 30, because D8 rejects spaces in method names before DEX 040.
+  - Prefer assertion functions from `kotlin.test` (`assertEquals`, `assertTrue`, …). If one is
+    missing, write a similar one (same naming and `message` parameter) instead of using another
+    assertion library.
+  - Separate the given, when and then parts of a test body with empty lines.
 
 ## Build & Verify
 
@@ -76,8 +91,9 @@ Features must not depend on `core:network` or `core:database` directly — go th
 ./gradlew :feature:main:compileDebugKotlin   # fast check for a single module
 ```
 
-There are currently no unit or instrumentation tests; verify changes by compiling the affected
-modules.
+Instrumentation tests (e.g. `./gradlew :core:database:connectedDebugAndroidTest`) need a device.
+There are almost no tests yet; verify changes by compiling the affected modules and, where it
+matters, on a device.
 
 ## Local Setup & Secrets
 

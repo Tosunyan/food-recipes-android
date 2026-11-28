@@ -11,6 +11,7 @@ val DatabaseModule = module {
                 klass = MealDatabase::class.java,
                 name = MealDatabase.NAME
             )
+            .addMigrations(Migration1To2)
             .fallbackToDestructiveMigration(
                 dropAllTables = true
             )
