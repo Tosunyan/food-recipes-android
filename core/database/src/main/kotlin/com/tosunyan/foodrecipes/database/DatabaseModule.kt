@@ -9,7 +9,7 @@ val DatabaseModule = module {
             .databaseBuilder(
                 context = get(),
                 klass = MealDatabase::class.java,
-                name = MealDatabase.NAME
+                name = MealDatabase.Name
             )
             .addMigrations(Migration1To2)
             .fallbackToDestructiveMigration(

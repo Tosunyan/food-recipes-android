@@ -22,6 +22,6 @@ abstract class MealDatabase : RoomDatabase() {
 
     companion object {
 
-        const val NAME = "food-recipes-database"
+        const val Name = "food-recipes-database"
     }
 }
