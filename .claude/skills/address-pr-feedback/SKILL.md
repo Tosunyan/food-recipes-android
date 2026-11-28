@@ -150,6 +150,14 @@ If every finding was skipped (nothing to commit), skip sections 6 and 7 and go t
   ```
 
 - Delete the body files afterwards; `git status` must not show them.
+- **CodeRabbit re-review quota**: the free OSS quota allows very few reviews, so don't spend it on
+  iterative updates. When the repository owner opened the PR and CodeRabbit's latest review is
+  `CHANGES_REQUESTED`, address the findings, then (after the fix is pushed and the replies/resolves
+  above) post a general comment `@coderabbitai resolve` instead of requesting another review.
+  CodeRabbit then approves the PR and it can be merged. Ask for confirmation first, like any other
+  comment, and verify afterwards that the review state changed
+  (`gh pr view <n> -R <owner>/<repo> --json reviewDecision`). Use
+  `gh pr comment <n> -R <owner>/<repo> --body '@coderabbitai resolve'`.
 
 ## 9. Summarize
 

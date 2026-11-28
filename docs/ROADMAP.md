@@ -87,8 +87,6 @@
   and others.
 
 ## 5. AI Tooling
-- **Lost CodeRabbit rule** – `@coderabbitai resolve` after addressing feedback on the owner's PRs
-  (commit `525d509`) never reached a branch. Restore it in `address-pr-feedback`.
 - **Stale test guidance** – `CLAUDE.md` still says there are almost no tests. Update it and decide
   whether `implement-code` should require tests for logic changes.
 - **Blocking-only review gate** – `review-code` passes only with zero findings, so nits use up
