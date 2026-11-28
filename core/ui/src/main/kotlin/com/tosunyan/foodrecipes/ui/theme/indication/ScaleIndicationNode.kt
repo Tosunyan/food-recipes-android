@@ -16,7 +16,7 @@ class ScaleIndicationNode(
     private val interactionSource: InteractionSource
 ) : Modifier.Node(), DrawModifierNode {
 
-    private val animatedScalePercent = Animatable(ScaleDefault)
+    private val animatedScalePercent = Animatable(DefaultScale)
 
     private val animationSpec: AnimationSpec<Float>
         get() = spring(stiffness = Spring.StiffnessHigh)
@@ -43,21 +43,21 @@ class ScaleIndicationNode(
 
     private suspend fun animateToPressed() {
         animatedScalePercent.animateTo(
-            targetValue = ScalePressed,
+            targetValue = PressedScale,
             animationSpec = animationSpec
         )
     }
 
     private suspend fun animateToDefault() {
         animatedScalePercent.animateTo(
-            targetValue = ScaleDefault,
+            targetValue = DefaultScale,
             animationSpec = animationSpec
         )
     }
 
     companion object {
 
-        private const val ScaleDefault = 1f
-        private const val ScalePressed = 0.95f
+        private const val DefaultScale = 1f
+        private const val PressedScale = 0.95f
     }
 }
