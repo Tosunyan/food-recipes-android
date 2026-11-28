@@ -12,8 +12,8 @@ import com.tosunyan.foodrecipes.database.model.MealEntity
         MealEntity::class,
         IngredientEntity::class,
     ],
-    version = 1,
-    exportSchema = false
+    version = 2,
+    exportSchema = true
 )
 abstract class MealDatabase : RoomDatabase() {
 

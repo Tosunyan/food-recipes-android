@@ -1,17 +1,11 @@
 # Roadmap
 
 ## 1. Current Sprint
-- **Unsaving leaves ingredients behind** – see *Bugs*.
 - **Network logging** – see *Quality / Architecture*.
 - **Hardcoded strings** – see *Quality / Styling / UX*.
 - **Tests** (stretch) – see *Integrations*.
 
 ## 2. Bugs
-- **Unsaving leaves ingredients behind** – ingredient IDs are random UUIDs, so unsaving a freshly
-  fetched meal (Home, Search, Meals list, fetched details) doesn't match the stored rows. Unsaving a
-  `MealDetailsModel` that was saved from the same instance, or from the Saved tab, works. Add a
-  foreign key with `onDelete = CASCADE` (index `meal_id`, bump the DB version) and delete by
-  `mealId`.
 - **Saved status goes stale** – each ViewModel keeps its own `isSaved`. Stale cases: Home (cached
   random meal, loaded once), Search (results never refreshed) and details opened from a details
   model. `MealsViewModel.onArgumentsReceive` re-runs on return and refetches the list from the API
@@ -34,7 +28,6 @@
   *Proper loading handling* (backlog) depends on it.
 - **Global mutable cache** – `HomeRepository` caches in a `companion object`. Move it to the
   instance or to Room.
-- **Database schema** – enable `exportSchema` and add a sample `Migration` with a test (showcase).
 - **Network logging** – `LoggingInterceptor` (shared by Retrofit and Ktor via one `OkHttpClient`)
   logs the full URL twice, leaking the API key path segment, and buffers full response bodies in
   release. Keep logging in release, but redesign it: a `Logger` abstraction (so Bugfender or
