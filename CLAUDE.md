@@ -107,7 +107,8 @@ matters, on a device.
 - Release signing reads `prod.properties`. `local.properties` and `prod.properties` are git-ignored
   — never commit them or any secrets (`gradle.properties` and `gradle-wrapper.properties` are
   tracked and fine to change).
-- `MEAL_API_URL` / `MEAL_API_KEY` are exposed via `BuildConfig` in `core:network`.
+- `MEAL_API_URL` / `MEAL_API_KEY` are exposed as `BuildConfig.MealApiUrl` /
+  `BuildConfig.MealApiKey` in `core:network`.
 
 ## AI Tooling
 

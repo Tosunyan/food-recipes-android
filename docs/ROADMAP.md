@@ -1,7 +1,6 @@
 # Roadmap
 
 ## 1. Current Sprint
-- **Network logging** – see *Quality / Architecture*.
 - **Hardcoded strings** – see *Quality / Styling / UX*.
 - **Tests** (stretch) – see *Integrations*.
 
@@ -28,13 +27,6 @@
   *Proper loading handling* (backlog) depends on it.
 - **Global mutable cache** – `HomeRepository` caches in a `companion object`. Move it to the
   instance or to Room.
-- **Network logging** – `LoggingInterceptor` (shared by Retrofit and Ktor via one `OkHttpClient`)
-  logs the full URL twice, leaking the API key path segment, and buffers full response bodies in
-  release. Keep logging in release, but redesign it: a `Logger` abstraction (so Bugfender or
-  Crashlytics can plug in) and log levels (`BASIC` in release, `BODY` in debug). Log method,
-  endpoint relative to `BaseUrl`, query params, status, duration and size. Redact the key, auth
-  headers and sensitive JSON fields by default; cap body size; log request bodies once endpoints
-  have them. Test that the key never leaks.
 - **Release minification** – `isMinifyEnabled = false`. Enable R8 with keep rules.
 - **UI types in `BottomNavigationViewModel`** – it builds `Painter`s from a `Context` on every tab
   change. Use a `NavigationTab` enum with resource IDs and resolve them in the composable. Pass
@@ -46,6 +38,7 @@
   duplication.
 - **API client rotation** – `Random` per injection is effectively random per repository. Replace
   with an `ApiClientSelector` (one choice per session, logged). Later driven by Remote Config.
+- **Request body logging** – log request bodies in `LoggingInterceptor` once endpoints have them.
 
 ### Styling / UX
 - **IME insets** – `adjustNothing` is fine today: Search is the only text field and clears focus on
