@@ -14,6 +14,7 @@ import kotlinx.coroutines.withContext
 import kotlin.contracts.ExperimentalContracts
 
 interface DispatcherScope {
+
     val dispatcherProvider: DispatcherProvider
 }
 
