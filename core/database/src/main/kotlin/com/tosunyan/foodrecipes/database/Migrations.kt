@@ -9,7 +9,7 @@ import org.intellij.lang.annotations.Language
  * SQLite can't add a foreign key in place, so the table is rebuilt. Ingredients without
  * a parent meal (orphans left by the old unsave bug) are dropped.
  */
-val Migration1To2 = Migration(1, 2) { db: SupportSQLiteDatabase ->
+val Migration1To2 = Migration(1, 2) { db ->
     db.sql(
         """
         CREATE TABLE IF NOT EXISTS `ingredients_new` (

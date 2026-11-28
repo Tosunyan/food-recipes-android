@@ -61,8 +61,8 @@
 - **Accessibility** – at least content descriptions. Overlaps with *Save icons*.
 
 ## 4. Integrations
-- **Tests** – mappers, ViewModels, DAO. Start now, before the migrations. WIP:
-  `feature/unit-testing`. CI already runs `./gradlew test`.
+- **Tests** – mappers, ViewModels, DAO. Start now (a migration test already
+  exists in `core:database`). WIP: `feature/unit-testing`. CI already runs `./gradlew test`.
 - **Gradle convention plugins** – cheap, and makes KMP easier.
 - **CI/CD** – add lint, and don't ship a debug APK for production.
 - **DataStore**
