@@ -1,7 +1,6 @@
 # Roadmap
 
 ## 1. Current Sprint
-- **Hardcoded strings** – see *Quality / Styling / UX*.
 - **Tests** (stretch) – see *Integrations*.
 
 ## 2. Bugs
@@ -46,8 +45,6 @@
   with a bottom-anchored input is added.
 - **Search bottom padding** – `SearchScreen` uses `bottom = 84.dp`, likely left over from a floating
   bottom bar. Check and remove.
-- **Hardcoded strings** – `"Search"` (`SearchScreen`), `"MealImage"` (`MealDetailsScreen`). Move
-  them to resources.
 - **Save icons** – the layout bounds are about 16–20dp (`clickable` after inner padding) and there
   is no `contentDescription`/state description. Target 48dp.
 - **Accessibility** – at least content descriptions. Overlaps with *Save icons*.

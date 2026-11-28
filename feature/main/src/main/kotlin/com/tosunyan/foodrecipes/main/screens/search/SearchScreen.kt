@@ -90,7 +90,7 @@ class SearchScreen : Tab {
                 .clearFocusOnGesture()
         ) {
             Text(
-                text = "Search",
+                text = stringResource(id = R.string.search_title),
                 style = AppTheme.typography.H4
             )
 

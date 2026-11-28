@@ -226,7 +226,7 @@ class MealDetailsScreen(
 
             AsyncImage(
                 model = meal.thumbnail,
-                contentDescription = "MealImage",
+                contentDescription = stringResource(id = R.string.meal_details_image_description),
                 onLoading = { isImageLoading = true },
                 onSuccess = { isImageLoading = false },
                 onError = { isImageLoading = false },

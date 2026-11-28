@@ -22,6 +22,7 @@
     <string name="home_cuisines">Cuisines</string>
 
     <!-- Search Screen -->
+    <string name="search_title">Search</string>
     <string name="search_hint">Search for recipes</string>
     <string name="search_get_started_title">Ready to Cook Something New?</string>
     <string name="search_get_started_description">Search for a recipe name to get started</string>
@@ -34,6 +35,7 @@
 
     <!-- Details Screen -->
     <string name="meal_details_title">Recipe Details</string>
+    <string name="meal_details_image_description">Meal image</string>
     <string name="meal_details_cooking_process">Cooking process</string>
     <string name="meal_details_ingredients">Ingredients</string>
     <string name="meal_details_external_sources">External sources</string>
