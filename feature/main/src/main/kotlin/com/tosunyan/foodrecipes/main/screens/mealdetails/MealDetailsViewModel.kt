@@ -12,6 +12,7 @@ import com.tosunyan.foodrecipes.model.MealModel
 import com.tosunyan.foodrecipes.model.RegionModel
 import com.tosunyan.foodrecipes.main.screens.meals.MealsScreen
 import com.tosunyan.foodrecipes.main.helpers.MealSavingHelper
+import com.tosunyan.foodrecipes.main.utils.pushIfNotCurrent
 import com.tosunyan.foodrecipes.ui.utils.openLink
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -41,13 +42,12 @@ class MealDetailsViewModel(
             state.copy(
                 onBackButtonClick = navigator::pop,
                 onCategoryClick = {
-                    MealsScreen(
-                        category = CategoryModel(it, "", "")
-                    ).let(navigator::push)
+                    MealsScreen(category = CategoryModel(it, "", ""))
+                        .let(navigator::pushIfNotCurrent)
                 },
                 onRegionClick = {
                     MealsScreen(region = RegionModel(it))
-                        .let(navigator::push)
+                        .let(navigator::pushIfNotCurrent)
                 },
             )
         }

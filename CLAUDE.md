@@ -75,6 +75,11 @@ Features must not depend on `core:network` or `core:database` directly — go th
 - **Declaration order**: in a file, put top-level helpers (constants, functions, classes) above
   the main declaration, which comes last. This applies to top-level declarations only; inside
   classes keep the Kotlin order: properties, `init`, functions, companion object.
+- **File names**: don't name files after a single type with an `Ext`/`Extensions` suffix
+  (`NavigatorExt.kt`). Group top-level helpers by their context or nature in a `*Utils` file
+  (`NavigationUtils.kt`).
+- **Early returns**: prefer guard clauses over wrapping the main logic in a condition: put
+  `if (…) return`, then an empty line, then the rest.
 - **Trailing commas**: put one after the last item of multiline parameter and argument lists,
   collection literals and `when` conditions.
 - **Logging**: inject `Logger` (`core:common`) instead of using `android.util.Log` or `println`;

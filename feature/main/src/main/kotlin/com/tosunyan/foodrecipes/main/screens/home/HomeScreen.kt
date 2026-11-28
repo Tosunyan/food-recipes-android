@@ -30,6 +30,7 @@ import com.tosunyan.foodrecipes.main.R
 import com.tosunyan.foodrecipes.main.components.listitem.CategoryItem
 import com.tosunyan.foodrecipes.main.components.listitem.RegionItem
 import com.tosunyan.foodrecipes.main.components.meals.DailySpecialItem
+import com.tosunyan.foodrecipes.main.utils.pushIfNotCurrent
 import com.tosunyan.foodrecipes.ui.theme.FoodRecipesTheme
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -54,16 +55,16 @@ class HomeScreen : Tab {
             regions = viewModel.regions.collectAsState().value,
             onDailySpecialClick = {
                 val screen = MealDetailsScreen(mealDetailsModel = it)
-                navigator.push(screen)
+                navigator.pushIfNotCurrent(screen)
             },
             onSaveIconClick = viewModel::onSaveIconClick,
             onCategoryItemClick = {
                 val screen = MealsScreen(category = it)
-                navigator.push(screen)
+                navigator.pushIfNotCurrent(screen)
             },
             onRegionItemClick = {
                 val screen = MealsScreen(region = it)
-                navigator.push(screen)
+                navigator.pushIfNotCurrent(screen)
             }
         )
     }

@@ -30,6 +30,7 @@ import com.tosunyan.foodrecipes.main.screens.mealdetails.MealDetailsScreen
 import com.tosunyan.foodrecipes.model.MealDetailsModel
 import com.tosunyan.foodrecipes.main.R
 import com.tosunyan.foodrecipes.main.components.meals.MealDetailsList
+import com.tosunyan.foodrecipes.main.utils.pushIfNotCurrent
 import com.tosunyan.foodrecipes.ui.theme.FoodRecipesTheme
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -56,7 +57,7 @@ class SearchScreen : Tab {
             onSearchCloseClick = viewModel::onSearchCloseClick,
             onMealItemClick = {
                 val screen = MealDetailsScreen(mealDetailsModel = it)
-                navigator.push(screen)
+                navigator.pushIfNotCurrent(screen)
             },
             onSaveIconClick = viewModel::onSaveIconClick,
         )
@@ -90,7 +91,7 @@ class SearchScreen : Tab {
                 .clearFocusOnGesture()
         ) {
             Text(
-                text = "Search",
+                text = stringResource(id = R.string.search_title),
                 style = AppTheme.typography.H4
             )
 
