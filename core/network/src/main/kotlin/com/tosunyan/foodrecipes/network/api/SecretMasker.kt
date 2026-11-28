@@ -7,25 +7,71 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import java.util.Base64
 
 private const val Mask = "***"
+
+private const val AuthorizationName = "authorization"
 
 /**
  * Normalized names (see [isSensitiveName]) of query parameters, JSON fields and `name=value` pairs
  * whose values are never logged, besides names ending with one of [SensitiveNameSuffixes].
  */
-private val SensitiveNames = setOf("key", "auth", "authorization", "passwd")
+private val SensitiveNames = setOf("key", "auth", AuthorizationName, "passwd")
 
 /** Suffixes that make a normalized name sensitive, e.g. `x-api-key`, `accessToken`. */
 private val SensitiveNameSuffixes = listOf("token", "secret", "password", "apikey")
 
 private val UrlSchemes = listOf("https://", "http://")
 
+/** Characters that usually open brackets or quotes around a value in text. */
+private const val LeadingPunctuation = "([{<'\""
+
 /** Characters that usually end a sentence or close brackets/quotes around a value in text. */
 private const val TrailingPunctuation = ".,;:!?)]}>'\""
 
 /** A run of non-whitespace characters, i.e. a word of free text. */
 private val WordRegex = Regex("""\S+""")
+
+/**
+ * An authorization label and its separator, as in `Authorization: `, `x-authorization=` or
+ * `"authorization" : `: the label, an optional closing quote, then `:` or `=` (group 1) with
+ * optional spaces or tabs around it. The label must not follow a letter or digit, so
+ * `preauthorization` isn't matched while `Proxy-Authorization` and `x_authorization` are.
+ */
+private val AuthorizationLabelRegex = Regex(
+    """(?<![\p{L}\p{N}])$AuthorizationName["']?[ \t]*([:=])[ \t]*""",
+    RegexOption.IGNORE_CASE,
+)
+
+/** Authorization scheme followed by a token credential in free text, as in `Bearer abc`. */
+private const val BearerScheme = "bearer"
+
+/** Authorization scheme followed by a Base64 `user:password` credential, as in `Basic dXM6cA==`. */
+private const val BasicScheme = "basic"
+
+/**
+ * Lowercase authorization schemes. After `authorization=` one of them followed by a space starts a
+ * header-like value that runs to the end of the line, as in `Authorization=Bearer abc`.
+ */
+private val AuthorizationSchemes = setOf(
+    BearerScheme,
+    BasicScheme,
+    "digest",
+    "token",
+    "oauth",
+    "apikey",
+    "negotiate",
+)
+
+/** The leading Base64 run of a word, as in `dXNlcjpwYXNz` of `dXNlcjpwYXNz",`. */
+private val Base64PrefixRegex = Regex("""^[A-Za-z0-9+/]+={0,2}""")
+
+/**
+ * The leading token68 run of a word (RFC 7235 Bearer token characters), as in `a.b-c` of
+ * `a.b-c",`. A trailing `.` is dropped separately since it usually ends a sentence.
+ */
+private val Token68PrefixRegex = Regex("""^[A-Za-z0-9._~+/-]+=*""")
 
 /**
  * Returns whether the value named by this string must not be logged. The name is compared
@@ -40,18 +86,97 @@ private fun String.isSensitiveName(): Boolean {
 private fun isNameChar(char: Char): Boolean = char.isLetterOrDigit() || char == '_' || char == '-'
 
 /**
- * Replaces the [secrets] (e.g. the API key) and the values of sensitive names with `***` in logs.
+ * Returns whether this Base64 text is a Basic credential: it decodes to printable `user:password`
+ * text as UTF-8 or as ISO-8859-1 (the OkHttp `Credentials.basic()` default). Ordinary words such
+ * as `recipe` or `plan` don't decode to such text.
+ */
+private fun String.isBasicCredential(): Boolean {
+    val bytes = runCatching { Base64.getDecoder().decode(this) }.getOrNull() ?: return false
+
+    return listOf(Charsets.UTF_8, Charsets.ISO_8859_1).any { charset ->
+        val decoded = bytes.toString(charset)
+        ':' in decoded && decoded.none { it.isISOControl() || it == '\uFFFD' }
+    }
+}
+
+/**
+ * Returns the range of the authorization value that starts at [start] after a [separator]:
+ * - a quoted value up to its closing quote (or the end of the line if it's missing);
+ * - after `:` (a header) or a scheme (see [AuthorizationSchemes]) the rest of the line;
+ * - otherwise, as in a query `authorization=abc&page=2`, up to whitespace or `&`.
+ *
+ * Trailing whitespace isn't part of the value.
+ */
+private fun String.authorizationValueRange(start: Int, separator: Char): IntRange {
+    val lineEnd = indexOfAny(charArrayOf('\r', '\n'), start).takeIf { it >= 0 } ?: length
+    val quote = getOrNull(start)?.takeIf { it == '"' || it == '\'' }
+    if (quote != null) {
+        val closing = indexOf(quote, start + 1).takeIf { it in 0 until lineEnd } ?: lineEnd
+        return start + 1 until closing
+    }
+
+    val wordEnd = (start until lineEnd).firstOrNull { this[it].isWhitespace() || this[it] == '&' }
+        ?: lineEnd
+    val isSchemeFirst = substring(start, wordEnd).lowercase() in AuthorizationSchemes &&
+        getOrNull(wordEnd).let { it == ' ' || it == '\t' }
+    var end = if (separator == ':' || isSchemeFirst) lineEnd else wordEnd
+    while (end > start && this[end - 1].isWhitespace()) end--
+
+    return start until end
+}
+
+/** Masks the values after authorization labels (see [AuthorizationLabelRegex]). */
+private fun maskAuthorizationValues(text: String): String = buildString {
+    var end = 0
+    AuthorizationLabelRegex.findAll(text).forEach { label ->
+        if (label.range.first < end) return@forEach
+
+        val separator = label.groupValues[1].single()
+        val value = text.authorizationValueRange(label.range.last + 1, separator)
+        if (!value.isEmpty()) {
+            append(text, end, value.first)
+            append(Mask)
+            end = value.last + 1
+        }
+    }
+    append(text, end, text.length)
+}
+
+/**
+ * Returns the range of the credential in [word] if [previous] ends with a `Bearer` or `Basic`
+ * scheme, or `null` if there is none. The scheme is matched on the trailing letters of the
+ * previous word, so it may follow a quote or separator, as in `"Bearer abc"`. The range excludes
+ * surrounding quotes and punctuation. After `Basic`, which is also an ordinary word, only a Basic
+ * credential (see [isBasicCredential]) counts.
+ */
+private fun schemeCredentialRange(previous: String?, word: String): IntRange? {
+    val scheme = previous?.takeLastWhile(Char::isLetter)?.lowercase() ?: return null
+    val start = word.indexOfFirst { it !in LeadingPunctuation }.takeIf { it >= 0 } ?: return null
+    val rest = word.substring(start)
+    val credential = when (scheme) {
+        BearerScheme -> Token68PrefixRegex.find(rest)?.value?.trimEnd('.')
+        BasicScheme -> Base64PrefixRegex.find(rest)?.value?.takeIf { it.isBasicCredential() }
+        else -> null
+    }
+    if (credential.isNullOrEmpty()) return null
+
+    return start until start + credential.length
+}
+
+/**
+ * Replaces the [secrets] (e.g. the API key), URL user info, authorization credentials and the
+ * values of sensitive names with `***` in logs.
  *
  * A secret is masked only where it stands alone, so a short key such as `1` doesn't mangle ids
- * like `52771`: as a whole URL path segment or query parameter value, as a whole JSON value, or in
- * free text (including JSON strings) as a token not adjacent to letters or digits.
+ * like `52771`: as a whole URL path segment or JSON value, or in query parameter values and free
+ * text (including JSON strings) as a token not adjacent to letters or digits.
  */
 internal class SecretMasker(secrets: List<String>) {
 
     private val secrets = secrets.filter(String::isNotBlank).toSet()
 
     fun maskUrl(url: HttpUrl): HttpUrl {
-        val builder = url.newBuilder()
+        val builder = url.newBuilder().username("").password("")
         url.pathSegments.forEachIndexed { index, segment ->
             if (segment in secrets) builder.setPathSegment(index, Mask)
         }
@@ -59,9 +184,11 @@ internal class SecretMasker(secrets: List<String>) {
         val queryValues = (0 until url.querySize).map { index ->
             val name = url.queryParameterName(index)
             val value = url.queryParameterValue(index)
-            name to if (name.isSensitiveName() || value in secrets) Mask else value
+            name to if (name.isSensitiveName()) Mask else value?.let(::maskStandaloneSecrets)
         }
-        if (queryValues.any { (_, value) -> value == Mask }) {
+        val isQueryMasked = queryValues.withIndex()
+            .any { (index, pair) -> pair.second != url.queryParameterValue(index) }
+        if (isQueryMasked) {
             builder.query(null)
             queryValues.forEach { (name, value) -> builder.addQueryParameter(name, value) }
         }
@@ -86,11 +213,32 @@ internal class SecretMasker(secrets: List<String>) {
     }
 
     /**
-     * Masks free text such as exception messages word by word: URLs structurally (see [maskUrl]),
-     * the values of sensitive `name=value` pairs, and standalone secrets.
+     * Masks free text such as exception messages: the values after authorization labels (see
+     * [maskAuthorizationValues]), then word by word the credential after a `Bearer` or `Basic`
+     * scheme (see [schemeCredentialRange]), URLs structurally (see [maskUrl]), the values of
+     * sensitive `name=value` pairs, and standalone secrets.
      */
     fun maskText(text: String): String {
-        return WordRegex.replace(text) { maskWord(it.value) }
+        val unlabeled = maskAuthorizationValues(text)
+        val words = WordRegex.findAll(unlabeled).toList()
+
+        return buildString {
+            var end = 0
+            words.forEachIndexed { index, match ->
+                append(unlabeled, end, match.range.first)
+                val word = match.value
+                val credential = schemeCredentialRange(words.getOrNull(index - 1)?.value, word)
+                if (credential == null) {
+                    append(maskWord(word))
+                } else {
+                    append(word, 0, credential.first)
+                    append(Mask)
+                    append(maskWord(word.substring(credential.last + 1)))
+                }
+                end = match.range.last + 1
+            }
+            append(unlabeled, end, unlabeled.length)
+        }
     }
 
     private fun maskWord(word: String): String {

@@ -130,6 +130,118 @@ class LoggingInterceptorTest {
     }
 
     @Test
+    fun `intercept masks api key when it is a token inside a query value`() {
+        val client = client(LogLevel.Basic, key = ShortKey)
+
+        client.newCall(request("search.php?s=1%20soup&i=52771", key = ShortKey)).execute().close()
+
+        assertEquals("→ GET search.php?s=***%20soup&i=52771", logs.first())
+    }
+
+    @Test
+    fun `intercept removes url user info when request fails`() {
+        val message = "Unable to reach https://alice:pw@h.test/x or https://bob@h.test/y?token=t1"
+        val client = failingClient(message)
+
+        assertFailsWith<IOException> { client.newCall(request("list.php")).execute() }
+
+        val expected = "✕ GET list.php failed: IOException: " +
+            "Unable to reach https://h.test/x or https://h.test/y?token=***"
+        assertEquals(expected, logs.last())
+    }
+
+    @Test
+    fun `intercept masks authorization credentials when they are inside a json string`() {
+        val body = """{"error":"Authorization: Bearer private-value",""" +
+            """"note":"Basic recipe 52771","hint":"authorization: plain"}"""
+        val client = client(LogLevel.Body, body = body)
+
+        client.newCall(request("list.php")).execute().close()
+
+        val expected = """{"error":"Authorization: ***",""" +
+            """"note":"Basic recipe 52771","hint":"authorization: ***"}"""
+        assertTrue(logs.last().endsWith("\n$expected"), logs.last())
+    }
+
+    @Test
+    fun `intercept masks whole authorization value when body is not valid json`() {
+        val body = """{"authorization":"Bearer abc", "id": "52771", "Authorization" : 'Token x y'"""
+        val client = client(LogLevel.Body, body = body)
+
+        client.newCall(request("list.php")).execute().close()
+
+        val expected = """{"authorization":"***", "id": "52771", "Authorization" : '***'"""
+        assertTrue(logs.last().endsWith("\n$expected"), logs.last())
+    }
+
+    @Test
+    fun `intercept masks whole authorization value when request fails`() {
+        val message = "Authorization:Bearer private-value\nAuthorization: Token abc def\n" +
+            "Authorization=Bearer abc\nX-Authorization: ApiKey k1 \nAuthorization:\nok"
+        val client = failingClient(message)
+
+        assertFailsWith<IOException> { client.newCall(request("list.php")).execute() }
+
+        val expected = "✕ GET list.php failed: IOException: Authorization:***\n" +
+            "Authorization: ***\nAuthorization=***\nX-Authorization: *** \nAuthorization:\nok"
+        assertEquals(expected, logs.last())
+    }
+
+    @Test
+    fun `intercept masks whole authorization value when it contains quotes`() {
+        val message = "Authorization: OAuth oauth_consumer_key=\"ck\", oauth_signature=\"sig\"\n" +
+            "Authorization: Digest username=\"alice\", response=\"r1\"\n" +
+            "Authorization: Bearer \"abc\"\nProxy-Authorization: Basic 'dXNlcjpwYXNz'"
+        val client = failingClient(message)
+
+        assertFailsWith<IOException> { client.newCall(request("list.php")).execute() }
+
+        val expected = "✕ GET list.php failed: IOException: Authorization: ***\n" +
+            "Authorization: ***\nAuthorization: ***\nProxy-Authorization: ***"
+        assertEquals(expected, logs.last())
+    }
+
+    @Test
+    fun `intercept masks only query authorization value when label is followed by equals`() {
+        val message = "Failed https://h.test/x?authorization=abc&page=2 after 3 retries; " +
+            "preauthorization: required before billing; id=52771"
+        val client = failingClient(message)
+
+        assertFailsWith<IOException> { client.newCall(request("list.php")).execute() }
+
+        val expected = "✕ GET list.php failed: IOException: " +
+            "Failed https://h.test/x?authorization=***&page=2 after 3 retries; " +
+            "preauthorization: required before billing; id=52771"
+        assertEquals(expected, logs.last())
+    }
+
+    @Test
+    fun `intercept masks basic credentials when they are latin 1 or followed by symbols`() {
+        val message = "Basic dXNlcjpw5HNz rejected, \"Basic dXNlcjpwYXNz\" and " +
+            "Basic dXNlcjpwYXNz&token=t1; Basic dXNlcjpwYXNz;v=2"
+        val client = failingClient(message)
+
+        assertFailsWith<IOException> { client.newCall(request("list.php")).execute() }
+
+        val expected = "✕ GET list.php failed: IOException: Basic *** rejected, " +
+            "\"Basic ***\" and Basic ***&token=***; Basic ***;v=2"
+        assertEquals(expected, logs.last())
+    }
+
+    @Test
+    fun `intercept masks scheme credentials when request fails`() {
+        val message = "Rejected basic dXNlcjpwYXNz, bearer abc. Basic plan, (Basic bjpq), " +
+            "\"Bearer xyz\" Basic recipe 52771, Bearer"
+        val client = failingClient(message)
+
+        assertFailsWith<IOException> { client.newCall(request("list.php")).execute() }
+
+        val expected = "✕ GET list.php failed: IOException: Rejected basic ***, bearer ***. " +
+            "Basic plan, (Basic ***), \"Bearer ***\" Basic recipe 52771, Bearer"
+        assertEquals(expected, logs.last())
+    }
+
+    @Test
     fun `intercept logs exception name only when it has no message`() {
         val client = failingClient(message = null)
 
