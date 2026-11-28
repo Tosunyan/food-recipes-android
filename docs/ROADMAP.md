@@ -1,14 +1,21 @@
 # Roadmap
 
-## 1. Current Sprint
-- **Tests** (stretch) – see *Integrations*.
-
-## 2. Bugs
+## 1. Bugs
 - **Saved status goes stale** – each ViewModel keeps its own `isSaved`. Stale cases: Home (cached
   random meal, loaded once), Search (results never refreshed) and details opened from a details
   model. `MealsViewModel.onArgumentsReceive` re-runs on return and refetches the list from the API
   (saved IDs from Room), which hides the problem but costs a network reload. Expose saved IDs as a
   `Flow` and `combine` it per screen.
+- **Meals screen reloads on return** – going back from details re-runs the `LaunchedEffect` in
+  `MealsScreen`, so `onArgumentsReceive` shows the loading placeholders and refetches every time.
+  Load once (skip when the arguments are unchanged and the data is loaded) and keep the saved
+  status live with a `Flow`; the saved-status bug above shares this fix.
+- **Missing category info from details** – `MealDetailsViewModel` opens `MealsScreen` with
+  `CategoryModel(name, "", "")` because `MealDetailsModel.category` is only a name, so the
+  thumbnail and description are missing (Home passes the full model). Make `MealsScreen` take only
+  the category name and resolve the full category in `MealsViewModel` via a repository
+  `getCategory(name)`. The categories cache lives in `HomeRepository`'s `companion object` (see
+  *Global mutable cache*).
 - **ViewModel leaks Navigator/Context** – both are held in state lambdas. Handle navigation and
   intents in the composable or via one-off events.
 - **Deep link handled again** – `IntentHandler` never consumes the intent, so config changes or
@@ -16,7 +23,7 @@
   and the portrait lock reduce the risk. Clear `intent.data` after handling. WIP:
   `feature/deep-link-management`.
 
-## 3. Quality
+## 2. Quality
 ### Architecture
 - **Hidden errors** – `withIO*` turns failures into `null`/empty, so the UI can't tell offline from
   no results. Return `Result` or a sealed state. Also covers error handling and a no-network state;
@@ -46,7 +53,7 @@
   is no `contentDescription`/state description. Target 48dp.
 - **Accessibility** – at least content descriptions. Overlaps with *Save icons*.
 
-## 4. Integrations
+## 3. Integrations
 - **Tests** – mappers, ViewModels, DAO. Start now (a migration test already
   exists in `core:database`). WIP: `feature/unit-testing`. CI already runs `./gradlew test`.
 - **Gradle convention plugins** – cheap, and makes KMP easier.
@@ -57,7 +64,7 @@
 - **Bugfender**
 - **KtorFit** – a third network client for the showcase.
 
-## 5. Migrations
+## 4. Migrations
 - **Gradle Toolchain** – all modules already set `jvmToolchain(21)`; define what is still missing
   (e.g. toolchain resolver) or drop.
 - **Navigation3** – replace Voyager. WIP: `feature/navigation3`. Decide together with *MVI* and the
@@ -70,8 +77,8 @@
   setup (bundled SQLite driver), Coil 3, Ktor only (drop Retrofit), Koin without Android-only APIs
   and others.
 
-## 6. Backlog
-**Deferred from the sprint** (needs work in another repository, so more hassle)
+## 5. Backlog
+**Deferred** (needs work in another repository, so more hassle)
 - **SnackBar component**
 - **Saved-meal notification** – `depends-on: SnackBar component`. WIP: `feature/notificaiton`
 - **Un-save confirmation** – `depends-on: SnackBar component`. Prefer an **Undo** action over a
@@ -138,14 +145,14 @@
 - Spoonacular API (more features) – check rate limits and pricing
 - Basil design reference (Material study)
 
-## 7. Due to Validation
+## 6. Due to Validation
 - Make ingredient values bold
 - Show the bottom navigation on all screens – needs restructuring, since details/meals screens sit
   outside the tab navigator
 - Badges on the app (new recipes, etc.)
 - Text copy for *Cooking Process* and *Ingredients*
 
-## 8. API Limitations
+## 7. API Limitations
 - "Cooking type" label (oven, microwave, etc.)
 - "How To" and "Tips" sections (e.g. *Blini Pancakes*)
 - Referral system, bonus 10 recipes – `depends-on: Custom API` (also listed in the backlog)
