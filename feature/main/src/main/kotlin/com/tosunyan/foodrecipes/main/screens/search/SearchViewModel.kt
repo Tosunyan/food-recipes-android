@@ -50,7 +50,7 @@ class SearchViewModel(
 
     init {
         _searchInput
-            .debounce { if (it.isBlank()) 0L else SEARCH_DEBOUNCE }
+            .debounce { if (it.isBlank()) 0L else SearchDebounce }
             .mapLatest { if (it.isBlank()) emptyList() else repository.searchMeals(it) }
             .onEach { _meals.value = it }
             .launchIn(viewModelScope)
@@ -76,7 +76,7 @@ class SearchViewModel(
 
     companion object {
 
-        private const val SEARCH_DEBOUNCE = 400L
+        private const val SearchDebounce = 400L
 
         private val blankSearchEmptyItemData = EmptyItemData(
             iconId = R.drawable.ic_search,

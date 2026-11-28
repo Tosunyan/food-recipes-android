@@ -23,7 +23,7 @@ class MealSharingHelper {
     }
 
     private fun generateLink(meal: SaveableMeal): String {
-        return BASE_URL + meal.id
+        return BaseUrl + meal.id
     }
 
     private fun generateRecipeContent(
@@ -45,6 +45,6 @@ ${meal.ingredients.joinToString("\n") { "- ${it.quantity} ${it.name}" }}
 
     companion object {
 
-        private const val BASE_URL = "https://foodrecipes.com/meal/"
+        private const val BaseUrl = "https://foodrecipes.com/meal/"
     }
 }

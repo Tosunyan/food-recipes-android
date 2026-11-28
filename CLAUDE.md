@@ -63,21 +63,38 @@ Features must not depend on `core:network` or `core:database` directly — go th
   (`core/database/schemas`) and add a `Migration` with a test; the destructive fallback only covers
   versions without one. Create migrations with the `Migration(from, to) { db -> … }` factory
   function, not an `object : Migration(…)` subclass, and name them `Migration1To2`.
-- **Constants and enums**: name constants and enum entries in `SentenceCaps` (`MaxRetries`), not
-  `ALL_CAPS`.
+- **Constants**: name constant-like properties in `PascalCase` (`MaxRetries`), not `ALL_CAPS` as
+  the Kotlin conventions suggest. These are `const val`s and top-level, `object` or
+  `companion object` `val`s without a custom getter that hold deeply immutable data, e.g. a
+  `Regex` or a `setOf(…)` of strings. Instance properties, `var`s and `val`s holding mutable state
+  or configured services (`Json`, `MutableStateFlow`) use `camelCase`. Only AGP built-in fields
+  such as `BuildConfig.DEBUG` keep `ALL_CAPS` because AGP defines them; our own
+  `buildConfigField` names are `PascalCase` (`BuildConfig.MealApiKey`).
 - **Declarations**: always put an empty line after a class, object or companion object opening
-  line (except enums: entries follow directly).
+  line.
+- **Declaration order**: in a file, put top-level helpers (constants, functions, classes) above
+  the main declaration, which comes last. This applies to top-level declarations only; inside
+  classes keep the Kotlin order: properties, `init`, functions, companion object.
+- **Trailing commas**: put one after the last item of multiline parameter and argument lists,
+  collection literals and `when` conditions.
 - **Logging**: inject `Logger` (`core:common`) instead of using `android.util.Log` or `println`;
   in classes, tag logs with the class name by shadowing the constructor parameter:
   `private val logger = logger.tagged(this)` (use `this.logger` in `init` blocks).
   Exception: fixed tags that name a log channel for filtering in Logcat (e.g. `ApiRequest`,
   `ApiResponse` in `LoggingInterceptor`) aren't class names, so they don't use `tagged(this)`.
+- **Regexes**: prefer a parser or API (`HttpUrl`, `JsonElement`) over non-trivial regexes; if one
+  is still needed, document what it matches.
 - **Dependencies**: always add via `gradle/libs.versions.toml` and reference as `libs.*`; reference
   modules with type-safe accessors (`projects.core.data`).
 - **Formatting**: follow the Kotlin coding conventions; keep lines (code and Markdown) within 100
   characters.
 - **Comments**: only where the intent is unclear or the code is complex. Don't comment code that
   explains itself.
+- **Enums**:
+  - Entries follow the opening line directly (no empty line), one per line, in `PascalCase`, and
+    are documented in the enum's KDoc.
+  - Put a trailing comma after the last entry; if the enum has members, end the entries with a
+    `;` on its own line.
 - **Tests**:
   - Name tests `method action result for/when case`. In JVM unit tests write it in backticks with
     spaces, e.g. ``migrate keeps linked ingredients when a meal exists``. Instrumentation tests

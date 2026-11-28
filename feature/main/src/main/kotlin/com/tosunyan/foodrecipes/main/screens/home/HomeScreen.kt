@@ -79,7 +79,7 @@ class HomeScreen : Tab {
         onRegionItemClick: (RegionModel) -> Unit = {},
     ) {
         LazyVerticalGrid(
-            columns = GridCells.Fixed(SPAN_COUNT),
+            columns = GridCells.Fixed(SpanCount),
             contentPadding = PaddingValues(vertical = 24.dp, horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -143,7 +143,7 @@ class HomeScreen : Tab {
         item(
             key = "HomeScreen",
             contentType = ContentType.ScreenName,
-            span = { GridItemSpan(SPAN_COUNT) }
+            span = { GridItemSpan(SpanCount) }
         ) {
             Text(
                 text = stringResource(id = R.string.navigation_item_home),
@@ -165,7 +165,7 @@ class HomeScreen : Tab {
         item(
             key = "DailySpecialTitle",
             contentType = ContentType.SectionTitle,
-            span = { GridItemSpan(SPAN_COUNT) },
+            span = { GridItemSpan(SpanCount) },
         ) {
             Text(
                 text = stringResource(id = R.string.home_daily_special),
@@ -179,7 +179,7 @@ class HomeScreen : Tab {
         item(
             key = "DailySpecialItem",
             contentType = ContentType.DailySpecial,
-            span = { GridItemSpan(SPAN_COUNT) }
+            span = { GridItemSpan(SpanCount) }
         ) {
             DailySpecialItem(
                 item = model,
@@ -200,7 +200,7 @@ class HomeScreen : Tab {
         item(
             key = "CategoryTitle",
             contentType = ContentType.SectionTitle,
-            span = { GridItemSpan(SPAN_COUNT) }
+            span = { GridItemSpan(SpanCount) }
         ) {
             Text(
                 text = stringResource(id = R.string.home_categories),
@@ -237,7 +237,7 @@ class HomeScreen : Tab {
         item(
             key = "RegionsTitle",
             contentType = ContentType.SectionTitle,
-            span = { GridItemSpan(SPAN_COUNT) }
+            span = { GridItemSpan(SpanCount) }
         ) {
             Text(
                 text = stringResource(id = R.string.home_cuisines),
@@ -264,7 +264,7 @@ class HomeScreen : Tab {
 
     companion object {
 
-        private const val SPAN_COUNT = 3
+        private const val SpanCount = 3
     }
 
     private enum class ContentType {
