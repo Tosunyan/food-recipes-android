@@ -29,7 +29,7 @@ Do not add `AGENTS.md` or `.github/copilot-instructions.md` — Copilot already 
 | `core:network`  | Android lib | `ApiService`, Retrofit/Ktor clients, DTOs, `NetworkModule`    |
 | `core:database` | Android lib | Room `MealDatabase`, DAOs, entities, `DatabaseModule`         |
 | `core:model`    | Kotlin/JVM  | Plain domain models (`*Model`), no Android deps               |
-| `core:common`   | Android lib | `DispatcherProvider`, `DispatcherScope`, coroutine utils      |
+| `core:common`   | Android lib | `DispatcherProvider`, `DispatcherScope`, `Logger`, utils      |
 | `core:di`       | Kotlin/JVM  | Exposes Koin dependencies via `api`                           |
 
 Dependency direction: `app` → `feature:*` → `core:ui` / `core:data` → `core:network` /
@@ -67,6 +67,11 @@ Features must not depend on `core:network` or `core:database` directly — go th
   `ALL_CAPS`.
 - **Declarations**: always put an empty line after a class, object or companion object opening
   line (except enums: entries follow directly).
+- **Logging**: inject `Logger` (`core:common`) instead of using `android.util.Log` or `println`;
+  in classes, tag logs with the class name by shadowing the constructor parameter:
+  `private val logger = logger.tagged(this)` (use `this.logger` in `init` blocks).
+  Exception: fixed tags that name a log channel for filtering in Logcat (e.g. `ApiRequest`,
+  `ApiResponse` in `LoggingInterceptor`) aren't class names, so they don't use `tagged(this)`.
 - **Dependencies**: always add via `gradle/libs.versions.toml` and reference as `libs.*`; reference
   modules with type-safe accessors (`projects.core.data`).
 - **Formatting**: follow the Kotlin coding conventions; keep lines (code and Markdown) within 100

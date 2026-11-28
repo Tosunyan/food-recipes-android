@@ -1,6 +1,6 @@
 package com.tosunyan.foodrecipes.network.api
 
-import com.tosunyan.foodrecipes.common.utils.logInfo
+import com.tosunyan.foodrecipes.common.logging.Logger
 import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response
@@ -9,7 +9,7 @@ import java.nio.charset.StandardCharsets.UTF_8
 import kotlin.time.Duration
 import kotlin.time.measureTimedValue
 
-object LoggingInterceptor : Interceptor {
+class LoggingInterceptor(private val logger: Logger) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
@@ -20,7 +20,7 @@ object LoggingInterceptor : Interceptor {
             try {
                 chain.proceed(request)
             } catch (e: Exception) {
-                logInfo("ApiResponse", "Failed to make request: ${e.message}")
+                logger.info("ApiResponse", "Failed to make request: ${e.message}")
                 throw e
             }
         }
@@ -31,7 +31,7 @@ object LoggingInterceptor : Interceptor {
     }
 
     private fun logApiRequest(request: Request) {
-        logInfo("ApiRequest", "${request.method} ${request.url}")
+        logger.info("ApiRequest", "${request.method} ${request.url}")
     }
 
     private fun logApiResponse(response: Response, duration: Duration) {
@@ -39,7 +39,7 @@ object LoggingInterceptor : Interceptor {
             .takeIf(String::isNotBlank)
             .orEmpty()
 
-        logInfo(
+        logger.info(
             tag = "ApiResponse",
             message = """
                 {

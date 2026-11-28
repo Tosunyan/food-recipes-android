@@ -7,6 +7,8 @@ import com.tosunyan.foodrecipes.common.coroutines.ioFlow
 import com.tosunyan.foodrecipes.common.coroutines.withIOResultOrDefault
 import com.tosunyan.foodrecipes.common.coroutines.withIOResultOrNull
 import com.tosunyan.foodrecipes.common.coroutines.withIOScope
+import com.tosunyan.foodrecipes.common.logging.Logger
+import com.tosunyan.foodrecipes.common.logging.tagged
 import com.tosunyan.foodrecipes.data.mappers.toIngredientEntities
 import com.tosunyan.foodrecipes.data.mappers.toMealDetailsList
 import com.tosunyan.foodrecipes.data.mappers.toMealDetailsModel
@@ -29,10 +31,13 @@ class MealRepository(
     override val dispatcherProvider: DispatcherProvider,
     private val apiService: ApiService,
     private val database: MealDatabase,
+    logger: Logger,
 ): DispatcherScope {
 
+    private val logger = logger.tagged(this)
+
     init {
-        println("${this::class.simpleName}.apiService: ${apiService::class.simpleName}")
+        this.logger.info("Uses ${apiService::class.simpleName}")
     }
 
     fun getSavedMealsFlow(): Flow<List<MealDetailsModel>> {

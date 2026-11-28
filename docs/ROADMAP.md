@@ -46,7 +46,6 @@
   duplication.
 - **API client rotation** – `Random` per injection is effectively random per repository. Replace
   with an `ApiClientSelector` (one choice per session, logged). Later driven by Remote Config.
-- **Logging** – replace `println` in repository `init` blocks with `logInfo`.
 
 ### Styling / UX
 - **IME insets** – `adjustNothing` is fine today: Search is the only text field and clears focus on
