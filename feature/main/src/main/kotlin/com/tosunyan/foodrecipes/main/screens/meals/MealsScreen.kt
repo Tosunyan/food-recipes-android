@@ -18,8 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.core.screen.ScreenKey
+import cafe.adriel.voyager.core.screen.uniqueScreenKey
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import coil.compose.AsyncImage
@@ -30,6 +30,8 @@ import com.tosunyan.foodrecipes.model.RegionModel
 import com.tosunyan.foodrecipes.main.screens.mealdetails.MealDetailsScreen
 import com.tosunyan.foodrecipes.ui.components.Toolbar
 import com.tosunyan.foodrecipes.main.components.meals.MealsList
+import com.tosunyan.foodrecipes.main.utils.DestinationScreen
+import com.tosunyan.foodrecipes.main.utils.pushIfNotCurrent
 import com.tosunyan.foodrecipes.ui.theme.FoodRecipesTheme
 import eu.wewox.textflow.TextFlow
 import eu.wewox.textflow.TextFlowObstacleAlignment
@@ -38,10 +40,14 @@ import org.koin.compose.viewmodel.koinViewModel
 class MealsScreen(
     private val category: CategoryModel? = null,
     private val region: RegionModel? = null,
-) : Screen {
+) : DestinationScreen {
 
-    override val key: ScreenKey
-        get() = this::class.simpleName!!
+    override val key: ScreenKey = uniqueScreenKey
+
+    override val destinationId: String
+        get() = category?.let { "category-${it.name}" }
+            ?: region?.let { "region-${it.name}" }
+            ?: "all"
 
     @Suppress("unused", "PrivatePreviews")
     constructor() : this(null, null)
@@ -60,7 +66,7 @@ class MealsScreen(
             onBackClick = { navigator.pop() },
             onMealClick = {
                 val screen = MealDetailsScreen(mealModel = it)
-                navigator.push(screen)
+                navigator.pushIfNotCurrent(screen)
             },
             onSaveIconClick = viewModel::onSaveIconClick,
         )

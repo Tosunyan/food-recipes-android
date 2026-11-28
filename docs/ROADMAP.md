@@ -9,14 +9,11 @@
   model. `MealsViewModel.onArgumentsReceive` re-runs on return and refetches the list from the API
   (saved IDs from Room), which hides the problem but costs a network reload. Expose saved IDs as a
   `Flow` and `combine` it per screen.
-- **Duplicate screen keys** – every `MealsScreen` shares one key, and a `MealDetailsScreen` can be
-  pushed twice for the same meal. Stacked `MealsScreen`s share one `MealsViewModel` because Voyager
-  stores the ViewModel owner by `Screen.key`. Use unique keys (include category/region).
 - **ViewModel leaks Navigator/Context** – both are held in state lambdas. Handle navigation and
   intents in the composable or via one-off events.
 - **Deep link handled again** – `IntentHandler` never consumes the intent, so config changes or
-  relaunch from Recents can push the screen again. A `lastItem.key` guard in `IntentHandler` and the
-  portrait lock reduce the risk. Clear `intent.data` after handling. WIP:
+  relaunch from Recents can push the screen again. A `pushIfNotCurrent` guard in `IntentHandler`
+  and the portrait lock reduce the risk. Clear `intent.data` after handling. WIP:
   `feature/deep-link-management`.
 
 ## 3. Quality

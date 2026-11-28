@@ -61,8 +61,5 @@ private fun navigateToMealDetails(
     val mealModel = MealModel(id = mealId)
     val screen = MealDetailsScreen(mealModel = mealModel)
 
-    val isDetailsOpened = navigator.lastItem.key == mealId
-    if (!isDetailsOpened) {
-        navigator.push(screen)
-    }
+    navigator.pushIfNotCurrent(screen)
 }

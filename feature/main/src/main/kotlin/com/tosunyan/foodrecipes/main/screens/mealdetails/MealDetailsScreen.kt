@@ -31,8 +31,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.core.screen.ScreenKey
+import cafe.adriel.voyager.core.screen.uniqueScreenKey
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import coil.compose.AsyncImage
@@ -51,6 +51,7 @@ import com.tosunyan.foodrecipes.ui.components.Label
 import com.tosunyan.foodrecipes.ui.components.LabelData
 import com.tosunyan.foodrecipes.ui.components.TextButton
 import com.tosunyan.foodrecipes.main.components.listitem.IngredientItem
+import com.tosunyan.foodrecipes.main.utils.DestinationScreen
 import com.tosunyan.foodrecipes.ui.theme.FoodRecipesTheme
 import com.tosunyan.foodrecipes.ui.theme.Red900
 import com.tosunyan.foodrecipes.ui.theme.shimmerBrush
@@ -59,13 +60,15 @@ import org.koin.compose.viewmodel.koinViewModel
 class MealDetailsScreen(
     private val mealModel: MealModel? = null,
     private val mealDetailsModel: MealDetailsModel? = null,
-) : Screen {
+) : DestinationScreen {
 
-    override val key: ScreenKey
+    override val key: ScreenKey = uniqueScreenKey
+
+    override val destinationId: String
         get() = when {
             mealModel != null -> mealModel.id
             mealDetailsModel != null -> mealDetailsModel.id
-            else -> this::class.simpleName!!
+            else -> "empty"
         }
 
     @Suppress("unused", "PrivatePreviews")
