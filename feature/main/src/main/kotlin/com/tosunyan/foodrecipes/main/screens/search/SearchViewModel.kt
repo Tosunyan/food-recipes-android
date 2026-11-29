@@ -8,6 +8,8 @@ import com.tosunyan.foodrecipes.data.repositories.SearchRepository
 import com.tosunyan.foodrecipes.main.R
 import com.tosunyan.foodrecipes.main.helpers.MealSavingHelper
 import com.tosunyan.foodrecipes.model.MealDetailsModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,7 +25,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
-@Suppress("OPT_IN_USAGE")
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class SearchViewModel(
     private val repository: SearchRepository,
     private val mealSavingHelper: MealSavingHelper,
