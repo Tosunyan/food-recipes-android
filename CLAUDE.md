@@ -55,6 +55,9 @@ Features must not depend on `core:network` or `core:database` directly — go th
   `val screenState = _screenState.asStateFlow()`; update with
   `_screenState.update { it.copy(...) }`; `ScreenState` is a nested `data class`. Register with
   `viewModelOf(::XViewModel)` in `MainModule`.
+  Use the `_x` / `x = _x.asStateFlow()` pair only when `x` exposes `_x` as is. When the public
+  state is derived (`combine(…).stateIn(…)`), name the private source after what it holds
+  (`searchResults`, `loadedRandomMeal`), without `_`.
 - **Repositories**: implement `DispatcherScope`, take `DispatcherProvider` in the constructor, and
   wrap IO with `withIOResultOrNull` / `withIOResultOrDefault` / `ioFlow`. Register with `singleOf`
   in `RepositoryModule`.
@@ -64,6 +67,9 @@ Features must not depend on `core:network` or `core:database` directly — go th
   (`core/database/schemas`) and add a `Migration` with a test; the destructive fallback only covers
   versions without one. Create migrations with the `Migration(from, to) { db -> … }` factory
   function, not an `object : Migration(…)` subclass, and name them `Migration1To2`.
+- **DAOs**: order functions by effect: writes (`@Insert`, `@Upsert`, `@Update`, `@Delete`,
+  `DELETE`/`UPDATE` `@Query`s, then `@Transaction` methods composing them), one-shot `suspend`
+  reads, then observing reads (`Flow`, named `observe…`).
 - **Constants**: name constant-like properties in `PascalCase` (`MaxRetries`), not `ALL_CAPS` as
   the Kotlin conventions suggest. These are `const val`s and top-level, `object` or
   `companion object` `val`s without a custom getter that hold deeply immutable data, e.g. a
@@ -73,12 +79,26 @@ Features must not depend on `core:network` or `core:database` directly — go th
   `buildConfigField` names are `PascalCase` (`BuildConfig.MealApiKey`).
 - **Declarations**: always put an empty line after a class, object or companion object opening
   line.
-- **Declaration order**: in a file, put top-level helpers (constants, functions, classes) above
-  the main declaration, which comes last. This applies to top-level declarations only; inside
-  classes keep the Kotlin order: properties, `init`, functions, companion object.
+- **Declaration order**: in a file, put top-level constants, properties and helper functions
+  above the main declaration, and secondary classes and objects (private implementations,
+  fakes) below it. In Compose files the public composable comes first, then its private
+  composables, then the preview. Inside classes keep the Kotlin order: properties, `init`,
+  functions, companion object.
+- **Naming by type**: don't put a type in a member name (`getSavedMealIdsFlow`). Name
+  functions returning a `Flow` `observe…` (`observeSavedMealIds()`); `get…` is for one-shot
+  reads. Conversions (`toMealModels()`) and builders (`ioFlow { }`) are exempt.
+- **Extensions**: declare extension functions top-level (`private` if only the file uses
+  them), not as class members. If one needs the class's state, make it a regular function
+  taking the receiver as a parameter, or inline it when it's used once. Overrides an API
+  requires (`ContentDrawScope.draw()`) are exempt.
+- **Function bodies**: use block bodies, also for single expressions and tests
+  (`fun x() { runTest { … } }`). Exception: a function that only builds a lambda
+  (`= suspend { … }`).
 - **File names**: don't name files after a single type with an `Ext`/`Extensions` suffix
   (`NavigatorExt.kt`). Group top-level helpers by their context or nature in a `*Utils` file
   (`NavigationUtils.kt`).
+- **Files**: end every file with exactly one newline (`.editorconfig` sets
+  `insert_final_newline = true`).
 - **Early returns**: prefer guard clauses over wrapping the main logic in a condition: put
   `if (…) return`, then an empty line, then the rest.
 - **Trailing commas**: put one after the last item of multiline parameter and argument lists,
@@ -90,6 +110,9 @@ Features must not depend on `core:network` or `core:database` directly — go th
   `ApiResponse` in `LoggingInterceptor`) aren't class names, so they don't use `tagged(this)`.
 - **Regexes**: prefer a parser or API (`HttpUrl`, `JsonElement`) over non-trivial regexes; if one
   is still needed, document what it matches.
+- **Opt-in**: use `@OptIn(…)` on the narrowest declaration (`@file:OptIn` if most of the file
+  needs it), never `@Suppress("OPT_IN_USAGE")`. In tests prefer stable APIs (`delay` over
+  `advanceTimeBy`) and keep experimental ones in shared fixtures like `MainDispatcherRule`.
 - **Dependencies**: always add via `gradle/libs.versions.toml` and reference as `libs.*`; reference
   modules with type-safe accessors (`projects.core.data`). Name catalog entries (versions,
   libraries, plugins) in `kebab-case` (`compose-bom`), not camelCase.
@@ -111,6 +134,13 @@ Features must not depend on `core:network` or `core:database` directly — go th
     missing, write a similar one (same naming and `message` parameter) instead of using another
     assertion library.
   - Separate the given, when and then parts of a test body with empty lines.
+  - Name the values a test relies on (`private val mealId = "52772"`) instead of repeating
+    literals, and set only the fields the test checks.
+  - Declare test data and fakes inside the test class: properties at the top, fakes as nested
+    `private class`es at the bottom. Move them to `core:testing` once another test class needs
+    them, and depend on it only via `testImplementation(projects.core.testing)`.
+- **Commits**: one commit per roadmap item or refactoring, each building and passing tests;
+  put refactorings and test infrastructure in their own commits before the fix that uses them.
 
 ## Build & Verify
 
