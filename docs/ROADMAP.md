@@ -1,10 +1,6 @@
 # Roadmap
 
 ## 1. Bugs
-- **Meals screen reloads on return** – going back from details re-runs the `LaunchedEffect` in
-  `MealsScreen`, so `onArgumentsReceive` shows the loading placeholders and refetches every time.
-  Load once (skip when the arguments are unchanged and the data is loaded) and keep the saved
-  status live with a `Flow`; the saved-status bug above shares this fix.
 - **Missing category info from details** – `MealDetailsViewModel` opens `MealsScreen` with
   `CategoryModel(name, "", "")` because `MealDetailsModel.category` is only a name, so the
   thumbnail and description are missing (Home passes the full model). Make `MealsScreen` take only

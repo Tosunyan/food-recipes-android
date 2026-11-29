@@ -2,7 +2,6 @@ package com.tosunyan.foodrecipes.data.repositories
 
 import com.tosunyan.foodrecipes.common.coroutines.DispatcherProvider
 import com.tosunyan.foodrecipes.common.coroutines.DispatcherScope
-import com.tosunyan.foodrecipes.common.coroutines.withIOResultOrDefault
 import com.tosunyan.foodrecipes.common.coroutines.withIOResultOrNull
 import com.tosunyan.foodrecipes.common.logging.Logger
 import com.tosunyan.foodrecipes.common.logging.tagged
@@ -24,14 +23,16 @@ class MealRepository(
         this.logger.info("Uses ${apiService::class.simpleName}")
     }
 
-    suspend fun filterMealsByCategory(category: String): List<MealModel> {
-        return withIOResultOrDefault(defaultValue = emptyList()) {
+    /** Returns the meals of the [category], or null if loading fails. */
+    suspend fun filterMealsByCategory(category: String): List<MealModel>? {
+        return withIOResultOrNull {
             apiService.filterMealsByCategory(category).toMealModels()
         }
     }
 
-    suspend fun filterMealsByArea(area: String): List<MealModel> {
-        return withIOResultOrDefault(defaultValue = emptyList()) {
+    /** Returns the meals of the [area], or null if loading fails. */
+    suspend fun filterMealsByArea(area: String): List<MealModel>? {
+        return withIOResultOrNull {
             apiService.filterMealsByArea(area).toMealModels()
         }
     }

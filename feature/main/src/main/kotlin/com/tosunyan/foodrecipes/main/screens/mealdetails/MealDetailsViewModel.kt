@@ -59,6 +59,7 @@ class MealDetailsViewModel(
             initialValue = baseScreenState.value,
         )
 
+    private var loadedMealId: String? = null
     private var mealToSave: SaveableMeal? = null
 
     fun setNavigator(navigator: Navigator) {
@@ -90,6 +91,11 @@ class MealDetailsViewModel(
         mealModel: MealModel?,
         mealDetailsModel: MealDetailsModel?,
     ) {
+        val mealId = mealModel?.id ?: mealDetailsModel?.id
+        if (mealId == loadedMealId) return
+
+        loadedMealId = mealId
+
         when {
             mealModel != null -> onMealModelReceive(mealModel)
             mealDetailsModel != null -> onMealDetailsReceive(mealDetailsModel)
@@ -130,7 +136,11 @@ class MealDetailsViewModel(
 
     private fun getMealDetailsFromApi(id: String) {
         viewModelScope.launch {
-            val result = repository.getMealDetails(id) ?: return@launch
+            val result = repository.getMealDetails(id)
+            if (result == null) {
+                loadedMealId = null
+                return@launch
+            }
 
             mealToSave = result
             setMealDetails(result)

@@ -8,6 +8,7 @@ import com.tosunyan.foodrecipes.model.SaveableMeal
 import com.tosunyan.foodrecipes.testing.FakeSavedMealsRepository
 import com.tosunyan.foodrecipes.testing.MainDispatcherRule
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -62,6 +63,21 @@ class MealDetailsViewModelTest {
             backgroundScope.launch { viewModel.screenState.collect {} }
 
             assertTrue(viewModel.screenState.value.meal.isSaved)
+        }
+    }
+
+    @Test
+    fun `onArgumentsReceive loads the details once when called again with the same meal`() {
+        runTest(mainDispatcherRule.testDispatcher) {
+            coEvery { mealRepository.getMealDetails(mealId) } returns mealDetails
+            backgroundScope.launch { viewModel.screenState.collect {} }
+            savedMealsRepository.savedMealIds.emit(emptySet())
+            viewModel.onArgumentsReceive(meal, null)
+
+            viewModel.onArgumentsReceive(meal, null)
+
+            coVerify(exactly = 1) { mealRepository.getMealDetails(mealId) }
+            assertEquals(mealDetails, viewModel.screenState.value.meal)
         }
     }
 

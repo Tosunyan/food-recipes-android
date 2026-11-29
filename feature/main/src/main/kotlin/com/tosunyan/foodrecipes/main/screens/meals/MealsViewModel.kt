@@ -8,6 +8,7 @@ import com.tosunyan.foodrecipes.main.utils.WhileUiSubscribed
 import com.tosunyan.foodrecipes.model.CategoryModel
 import com.tosunyan.foodrecipes.model.MealModel
 import com.tosunyan.foodrecipes.model.RegionModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -34,15 +35,24 @@ class MealsViewModel(
             initialValue = baseScreenState.value,
         )
 
+    private var loadedArguments: Pair<String?, String?>? = null
+    private var loadJob: Job? = null
+
     fun onArgumentsReceive(
         category: CategoryModel?,
         region: RegionModel?,
     ) {
+        val arguments = category?.name to region?.name
+        if (arguments == loadedArguments) return
+
+        loadedArguments = arguments
+        loadJob?.cancel()
         showLoading()
 
-        when {
+        loadJob = when {
             category != null -> getMealsByCategory(category)
             region != null -> getMealsByRegion(region)
+            else -> null
         }
     }
 
@@ -52,8 +62,8 @@ class MealsViewModel(
         }
     }
 
-    private fun getMealsByCategory(category: CategoryModel) {
-        viewModelScope.launch {
+    private fun getMealsByCategory(category: CategoryModel): Job {
+        return viewModelScope.launch {
             baseScreenState.update {
                 it.copy(
                     title = category.name,
@@ -63,21 +73,26 @@ class MealsViewModel(
             }
 
             val meals = mealRepository.filterMealsByCategory(category.name)
-            baseScreenState.update { it.copy(meals = meals) }
-
-            hideLoading()
+            onMealsLoad(meals)
         }
     }
 
-    private fun getMealsByRegion(region: RegionModel) {
-        viewModelScope.launch {
+    private fun getMealsByRegion(region: RegionModel): Job {
+        return viewModelScope.launch {
             baseScreenState.update { it.copy(title = region.name) }
 
             val meals = mealRepository.filterMealsByArea(region.name)
-            baseScreenState.update { it.copy(meals = meals) }
-
-            hideLoading()
+            onMealsLoad(meals)
         }
+    }
+
+    private fun onMealsLoad(meals: List<MealModel>?) {
+        if (meals == null) {
+            loadedArguments = null
+        }
+
+        baseScreenState.update { it.copy(meals = meals.orEmpty()) }
+        hideLoading()
     }
 
     private fun showLoading() {

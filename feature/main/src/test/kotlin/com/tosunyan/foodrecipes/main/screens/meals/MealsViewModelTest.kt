@@ -8,10 +8,13 @@ import com.tosunyan.foodrecipes.testing.MainDispatcherRule
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class MealsViewModelTest {
@@ -28,6 +31,44 @@ class MealsViewModelTest {
 
     private val viewModel by lazy {
         MealsViewModel(mealRepository, savedMealsRepository)
+    }
+
+    @Test
+    fun `onArgumentsReceive keeps the loaded meals when called again with the same arguments`() {
+        runTest(mainDispatcherRule.testDispatcher) {
+            var loadCount = 0
+            coEvery { mealRepository.filterMealsByCategory(categoryName) } coAnswers {
+                if (++loadCount > 1) awaitCancellation()
+                listOf(meal)
+            }
+            backgroundScope.launch { viewModel.screenState.collect {} }
+            savedMealsRepository.savedMealIds.emit(emptySet())
+            viewModel.onArgumentsReceive(category, null)
+
+            viewModel.onArgumentsReceive(category, null)
+
+            coVerify(exactly = 1) { mealRepository.filterMealsByCategory(categoryName) }
+            assertFalse(viewModel.screenState.value.isLoading)
+            assertEquals(listOf(meal), viewModel.screenState.value.meals)
+        }
+    }
+
+    @Test
+    fun `onArgumentsReceive loads the meals again after a failed load`() {
+        runTest(mainDispatcherRule.testDispatcher) {
+            coEvery {
+                mealRepository.filterMealsByCategory(categoryName)
+            } returnsMany listOf(null, listOf(meal))
+            backgroundScope.launch { viewModel.screenState.collect {} }
+            savedMealsRepository.savedMealIds.emit(emptySet())
+            viewModel.onArgumentsReceive(category, null)
+            assertEquals(emptyList(), viewModel.screenState.value.meals)
+
+            viewModel.onArgumentsReceive(category, null)
+
+            coVerify(exactly = 2) { mealRepository.filterMealsByCategory(categoryName) }
+            assertEquals(listOf(meal), viewModel.screenState.value.meals)
+        }
     }
 
     @Test
