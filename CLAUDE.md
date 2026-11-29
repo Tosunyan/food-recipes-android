@@ -31,12 +31,13 @@ Do not add `AGENTS.md` or `.github/copilot-instructions.md` — Copilot already 
 | `core:model`    | Kotlin/JVM  | Plain domain models (`*Model`), no Android deps               |
 | `core:common`   | Android lib | `DispatcherProvider`, `DispatcherScope`, `Logger`, utils      |
 | `core:di`       | Kotlin/JVM  | Exposes Koin dependencies via `api`                           |
-| `core:testing`  | Android lib | Shared test fixtures (`MainDispatcherRule`, test dispatchers) |
+| `core:testing`  | Android lib | Shared test fixtures and fakes (`MainDispatcherRule`, …)      |
 
 Dependency direction: `app` → `feature:*` → `core:ui` / `core:data` → `core:network` /
 `core:database` → `core:model` / `core:common` / `core:di`; `core:ui` also depends on `core:data`.
 Features must not depend on `core:network` or `core:database` directly — go through repositories in
-`core:data`.
+`core:data`. `core:testing` may depend on other `core` modules, but production code never depends on
+it.
 
 ## Conventions
 

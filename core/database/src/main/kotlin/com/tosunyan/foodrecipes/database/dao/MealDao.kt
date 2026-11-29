@@ -18,13 +18,13 @@ interface MealDao {
     @Query("DELETE FROM meals WHERE id = :id")
     suspend fun deleteById(id: String)
 
-    @Query("SELECT id FROM meals")
-    suspend fun getMealIds(): List<String>
-
     @Query("SELECT EXISTS(SELECT 1 FROM meals WHERE id = :id)")
     suspend fun checkMealExists(id: String): Boolean
 
     @Transaction
     @Query("SELECT * FROM meals ORDER BY name")
     fun observeMeals(): Flow<List<MealWithIngredients>>
+
+    @Query("SELECT id FROM meals")
+    fun observeMealIds(): Flow<List<String>>
 }

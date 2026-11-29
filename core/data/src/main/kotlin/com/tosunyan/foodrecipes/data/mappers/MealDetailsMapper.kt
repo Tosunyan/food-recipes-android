@@ -5,21 +5,15 @@ import com.tosunyan.foodrecipes.model.MealDetailsModel
 import com.tosunyan.foodrecipes.network.data.ListDto
 import com.tosunyan.foodrecipes.network.data.MealDetailsDto
 
-fun ListDto<MealDetailsDto>.toMealDetailsModel(
-    savedIds: List<String> = emptyList()
-): MealDetailsModel {
-    return items.first().toMealDetailsModel(savedIds)
+fun ListDto<MealDetailsDto>.toMealDetailsModel(): MealDetailsModel {
+    return items.first().toMealDetailsModel()
 }
 
-fun ListDto<MealDetailsDto>.toMealDetailsModels(
-    savedIds: List<String> = emptyList()
-): List<MealDetailsModel> {
-    return items.map { it.toMealDetailsModel(savedIds) }
+fun ListDto<MealDetailsDto>.toMealDetailsModels(): List<MealDetailsModel> {
+    return items.map(MealDetailsDto::toMealDetailsModel)
 }
 
-fun MealDetailsDto.toMealDetailsModel(
-    savedIds: List<String> = emptyList()
-): MealDetailsModel {
+fun MealDetailsDto.toMealDetailsModel(): MealDetailsModel {
     return MealDetailsModel(
         id = idMeal,
         name = strMeal,
@@ -30,7 +24,6 @@ fun MealDetailsDto.toMealDetailsModel(
         youtubeUrl = strYoutube.takeIf { !it.isNullOrBlank() },
         sourceUrl = strSource.takeIf { !it.isNullOrBlank() },
         ingredients = toIngredientModels(),
-        isSaved = idMeal in savedIds
     )
 }
 

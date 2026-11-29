@@ -5,19 +5,15 @@ import com.tosunyan.foodrecipes.model.MealModel
 import com.tosunyan.foodrecipes.network.data.ListDto
 import com.tosunyan.foodrecipes.network.data.MealDto
 
-fun ListDto<MealDto>.toMealModels(
-    savedIds: List<String> = emptyList()
-): List<MealModel> {
-    return items.map { it.toMealModel(savedIds) }
+fun ListDto<MealDto>.toMealModels(): List<MealModel> {
+    return items.map(MealDto::toMealModel)
 }
 
-fun MealDto.toMealModel(savedIds: List<String>): MealModel {
+fun MealDto.toMealModel(): MealModel {
     return MealModel(
         id = idMeal,
         name = strMeal,
         thumbnail = strMealThumb,
-
-        isSaved = idMeal in savedIds
     )
 }
 

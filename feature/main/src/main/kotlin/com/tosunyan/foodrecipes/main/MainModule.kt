@@ -1,6 +1,5 @@
 package com.tosunyan.foodrecipes.main
 
-import com.tosunyan.foodrecipes.main.helpers.MealSavingHelper
 import com.tosunyan.foodrecipes.main.helpers.MealSharingHelper
 import com.tosunyan.foodrecipes.main.screens.home.HomeViewModel
 import com.tosunyan.foodrecipes.main.screens.mealdetails.MealDetailsViewModel
@@ -19,5 +18,4 @@ val MainModule = module {
     viewModelOf(::MealDetailsViewModel)
 
     singleOf(::MealSharingHelper)
-    singleOf(::MealSavingHelper)
 }

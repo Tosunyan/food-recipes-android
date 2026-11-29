@@ -2,19 +2,16 @@ package com.tosunyan.foodrecipes.data.repositories
 
 import com.tosunyan.foodrecipes.common.coroutines.DispatcherProvider
 import com.tosunyan.foodrecipes.common.coroutines.DispatcherScope
+import com.tosunyan.foodrecipes.common.coroutines.withIOResultOrDefault
 import com.tosunyan.foodrecipes.common.logging.Logger
 import com.tosunyan.foodrecipes.common.logging.tagged
 import com.tosunyan.foodrecipes.data.mappers.toMealDetailsModels
-import com.tosunyan.foodrecipes.database.MealDatabase
 import com.tosunyan.foodrecipes.model.MealDetailsModel
 import com.tosunyan.foodrecipes.network.api.ApiService
-import com.tosunyan.foodrecipes.network.data.ListDto
-import com.tosunyan.foodrecipes.network.data.MealDetailsDto
 
 class SearchRepository(
     override val dispatcherProvider: DispatcherProvider,
     private val apiService: ApiService,
-    private val database: MealDatabase,
     logger: Logger,
 ): DispatcherScope {
 
@@ -31,11 +28,9 @@ class SearchRepository(
             searchByName(searchQuery)
         }
 
-        return getMealsWithSavedStatus(
-            mealDao = database.mealDao,
-            apiCall = apiCall,
-            mapper = ListDto<MealDetailsDto>::toMealDetailsModels
-        ).orEmpty()
+        return withIOResultOrDefault(defaultValue = emptyList()) {
+            apiCall().toMealDetailsModels()
+        }
     }
 
     private fun searchByFirstLetter(letter: Char) =

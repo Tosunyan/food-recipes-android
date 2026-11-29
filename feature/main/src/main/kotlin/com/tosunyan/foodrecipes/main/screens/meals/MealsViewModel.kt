@@ -2,24 +2,37 @@ package com.tosunyan.foodrecipes.main.screens.meals
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.tosunyan.foodrecipes.common.utils.replace
 import com.tosunyan.foodrecipes.data.repositories.MealRepository
+import com.tosunyan.foodrecipes.data.repositories.SavedMealsRepository
+import com.tosunyan.foodrecipes.main.utils.WhileUiSubscribed
 import com.tosunyan.foodrecipes.model.CategoryModel
 import com.tosunyan.foodrecipes.model.MealModel
 import com.tosunyan.foodrecipes.model.RegionModel
-import com.tosunyan.foodrecipes.main.helpers.MealSavingHelper
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class MealsViewModel(
     private val mealRepository: MealRepository,
-    private val mealSavingHelper: MealSavingHelper,
+    private val savedMealsRepository: SavedMealsRepository,
 ): ViewModel() {
 
-    private val _screenState = MutableStateFlow(ScreenState())
-    val screenState = _screenState.asStateFlow()
+    /** Screen state without the live saved status. */
+    private val baseScreenState = MutableStateFlow(ScreenState())
+    val screenState: StateFlow<ScreenState> =
+        combine(
+            baseScreenState,
+            savedMealsRepository.observeSavedMealIds(),
+        ) { state, savedIds ->
+            state.copy(meals = state.meals.map { it.copy(isSaved = it.id in savedIds) })
+        }.stateIn(
+            scope = viewModelScope,
+            started = WhileUiSubscribed,
+            initialValue = baseScreenState.value,
+        )
 
     fun onArgumentsReceive(
         category: CategoryModel?,
@@ -35,21 +48,13 @@ class MealsViewModel(
 
     fun onSaveIconClick(item: MealModel) {
         viewModelScope.launch {
-            mealSavingHelper.toggleSavedState(item) { isSaved ->
-                _screenState.update { state ->
-                    state.copy(
-                        meals = state.meals.replace(item) {
-                            it.copy(isSaved = isSaved)
-                        }
-                    )
-                }
-            }
+            savedMealsRepository.toggleSaved(item)
         }
     }
 
     private fun getMealsByCategory(category: CategoryModel) {
         viewModelScope.launch {
-            _screenState.update {
+            baseScreenState.update {
                 it.copy(
                     title = category.name,
                     description = category.description,
@@ -58,7 +63,7 @@ class MealsViewModel(
             }
 
             val meals = mealRepository.filterMealsByCategory(category.name)
-            _screenState.update { it.copy(meals = meals) }
+            baseScreenState.update { it.copy(meals = meals) }
 
             hideLoading()
         }
@@ -66,17 +71,17 @@ class MealsViewModel(
 
     private fun getMealsByRegion(region: RegionModel) {
         viewModelScope.launch {
-            _screenState.update { it.copy(title = region.name) }
+            baseScreenState.update { it.copy(title = region.name) }
 
             val meals = mealRepository.filterMealsByArea(region.name)
-            _screenState.update { it.copy(meals = meals) }
+            baseScreenState.update { it.copy(meals = meals) }
 
             hideLoading()
         }
     }
 
     private fun showLoading() {
-        _screenState.update { state ->
+        baseScreenState.update { state ->
             state.copy(
                 isLoading = true,
                 meals = buildList {
@@ -89,7 +94,7 @@ class MealsViewModel(
     }
 
     private fun hideLoading() {
-        _screenState.update {
+        baseScreenState.update {
             it.copy(isLoading = false)
         }
     }

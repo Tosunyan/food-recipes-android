@@ -1,11 +1,6 @@
 # Roadmap
 
 ## 1. Bugs
-- **Saved status goes stale** – each ViewModel keeps its own `isSaved`. Stale cases: Home (cached
-  random meal, loaded once), Search (results never refreshed) and details opened from a details
-  model. `MealsViewModel.onArgumentsReceive` re-runs on return and refetches the list from the API
-  (saved IDs from Room), which hides the problem but costs a network reload. Expose saved IDs as a
-  `Flow` and `combine` it per screen.
 - **Meals screen reloads on return** – going back from details re-runs the `LaunchedEffect` in
   `MealsScreen`, so `onArgumentsReceive` shows the loading placeholders and refetches every time.
   Load once (skip when the arguments are unchanged and the data is loaded) and keep the saved

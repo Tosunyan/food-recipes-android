@@ -33,4 +33,7 @@ dependencies {
     implementation(projects.core.model)
 
     debugImplementation(libs.compose.ui.tooling)
+
+    testImplementation(projects.core.testing)
+    testImplementation(libs.mockk)
 }
