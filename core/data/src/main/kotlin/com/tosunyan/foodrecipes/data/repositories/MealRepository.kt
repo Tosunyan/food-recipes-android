@@ -40,9 +40,9 @@ class MealRepository(
         this.logger.info("Uses ${apiService::class.simpleName}")
     }
 
-    fun getSavedMealsFlow(): Flow<List<MealDetailsModel>> {
+    fun observeSavedMeals(): Flow<List<MealDetailsModel>> {
         return ioFlow {
-            database.mealDao.getAllMeals()
+            database.mealDao.observeMeals()
                 .map(List<MealWithIngredients>::toMealDetailsList)
                 .let { emitAll(it) }
         }

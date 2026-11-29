@@ -26,5 +26,5 @@ interface MealDao {
 
     @Transaction
     @Query("SELECT * FROM meals ORDER BY name")
-    fun getAllMeals(): Flow<List<MealWithIngredients>>
+    fun observeMeals(): Flow<List<MealWithIngredients>>
 }

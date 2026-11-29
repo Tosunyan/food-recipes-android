@@ -18,7 +18,7 @@ class SavedMealsViewModel(
 ) : ViewModel() {
 
     val savedMeals: StateFlow<List<MealDetailsModel>> =
-        repository.getSavedMealsFlow()
+        repository.observeSavedMeals()
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5.seconds),
