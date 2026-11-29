@@ -90,7 +90,8 @@ Features must not depend on `core:network` or `core:database` directly — go th
 - **Regexes**: prefer a parser or API (`HttpUrl`, `JsonElement`) over non-trivial regexes; if one
   is still needed, document what it matches.
 - **Dependencies**: always add via `gradle/libs.versions.toml` and reference as `libs.*`; reference
-  modules with type-safe accessors (`projects.core.data`).
+  modules with type-safe accessors (`projects.core.data`). Name catalog entries (versions,
+  libraries, plugins) in `kebab-case` (`compose-bom`), not camelCase.
 - **Formatting**: follow the Kotlin coding conventions; keep lines (code and Markdown) within 100
   characters.
 - **Comments**: only where the intent is unclear or the code is complex. Don't comment code that
