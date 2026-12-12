@@ -18,6 +18,10 @@
   from Home or Saved Meals keeps the Search state. Found on `fix/live-saved-status` while verifying
   on a device, not caused by it (not yet checked on `main`). Investigate whether the state is
   lost with the screen or the ViewModel.
+- **Search shows nothing when saved IDs fail to load** – `SearchViewModel.meals` combines the
+  results with `observeSavedMealIds()`, so if the first Room query throws, the flow never emits and
+  the screen shows an empty list without a message. All screens derive saved status the same way.
+  Decide on one behavior (e.g. fall back to "nothing saved" and log) and apply it everywhere.
 
 ## 2. Quality
 ### Architecture
