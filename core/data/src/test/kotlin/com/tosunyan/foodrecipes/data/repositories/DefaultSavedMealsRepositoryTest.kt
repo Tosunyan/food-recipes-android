@@ -23,6 +23,7 @@ import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -33,6 +34,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import java.io.IOException
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -252,6 +254,23 @@ class DefaultSavedMealsRepositoryTest {
         }
     }
 
+    @Test
+    fun `toggleSaved skips the write when cancelled before it starts`() {
+        runTest(dispatcherProvider.testDispatcher) {
+            val savedMealIds = collectSavedMealIds(backgroundScope)
+            val checkGate = CompletableDeferred<Unit>()
+            mealDao.checkGate = checkGate
+            val toggling = launch { repository.toggleSaved(MealDetailsModel(id = mealId)) }
+            toggling.cancel()
+
+            checkGate.complete(Unit)
+            toggling.join()
+
+            assertEquals(0, mealDao.insertCount)
+            assertFalse(mealId in savedMealIds.value)
+        }
+    }
+
     private fun collectSavedMealIds(scope: CoroutineScope): StateFlow<Set<String>> {
         return repository.observeSavedMealIds().stateIn(
             scope = scope,
@@ -276,6 +295,7 @@ class DefaultSavedMealsRepositoryTest {
         var insertCount = 0
         var deleteFailure: Exception? = null
         var deleteGate: CompletableDeferred<Unit>? = null
+        var checkGate: CompletableDeferred<Unit>? = null
 
         override fun observeMeals(): Flow<List<MealWithIngredients>> {
             return emptyFlow()
@@ -288,6 +308,7 @@ class DefaultSavedMealsRepositoryTest {
         }
 
         override suspend fun checkMealExists(id: String): Boolean {
+            checkGate?.let { withContext(NonCancellable) { it.await() } }
             return id in meals.value
         }
 

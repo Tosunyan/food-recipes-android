@@ -18,6 +18,7 @@ import com.tosunyan.foodrecipes.model.MealModel
 import com.tosunyan.foodrecipes.model.SaveableMeal
 import com.tosunyan.foodrecipes.network.api.ApiService
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -84,6 +85,8 @@ class DefaultSavedMealsRepository(
 
                 val mealDetails = if (isSaved) null else loadMealDetails(meal)
 
+                // The write below ignores cancellation, so check it before the write starts
+                ensureActive()
                 // Room may resume a committed write with a cancellation, which would otherwise
                 // leave isWritten unset and restore an override that contradicts the database
                 withContext(NonCancellable) {
