@@ -3,12 +3,12 @@ package com.tosunyan.foodrecipes.data.repositories
 import com.tosunyan.foodrecipes.common.coroutines.DispatcherProvider
 import com.tosunyan.foodrecipes.common.coroutines.DispatcherScope
 import com.tosunyan.foodrecipes.common.coroutines.withIOResultOrDefault
+import com.tosunyan.foodrecipes.common.coroutines.withIOResultOrNull
 import com.tosunyan.foodrecipes.common.logging.Logger
 import com.tosunyan.foodrecipes.common.logging.tagged
 import com.tosunyan.foodrecipes.data.mappers.toCategoryModel
 import com.tosunyan.foodrecipes.data.mappers.toMealDetailsModel
 import com.tosunyan.foodrecipes.data.mappers.toRegionModels
-import com.tosunyan.foodrecipes.database.MealDatabase
 import com.tosunyan.foodrecipes.model.CategoryModel
 import com.tosunyan.foodrecipes.model.MealDetailsModel
 import com.tosunyan.foodrecipes.model.RegionModel
@@ -18,7 +18,6 @@ import com.tosunyan.foodrecipes.network.data.CategoryDto
 class HomeRepository(
     override val dispatcherProvider: DispatcherProvider,
     private val apiService: ApiService,
-    private val database: MealDatabase,
     logger: Logger,
 ): DispatcherScope {
 
@@ -29,15 +28,11 @@ class HomeRepository(
     }
 
     suspend fun getRandomMeal(): MealDetailsModel? {
-        randomMealResponse?.let {
-            return it.copy(isSaved = database.mealDao.checkMealExists(it.id))
-        }
+        randomMealResponse?.let { return it }
 
-        randomMealResponse = getMealsWithSavedStatus(
-            mealDao = database.mealDao,
-            apiCall = apiService::getRandomMeal,
-            mapper = { items.firstOrNull()?.toMealDetailsModel(it) }
-        )
+        randomMealResponse = withIOResultOrNull {
+            apiService.getRandomMeal().items.firstOrNull()?.toMealDetailsModel()
+        }
 
         return randomMealResponse
     }

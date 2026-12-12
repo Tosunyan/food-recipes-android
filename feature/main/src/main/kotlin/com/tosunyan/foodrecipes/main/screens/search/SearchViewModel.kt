@@ -3,15 +3,15 @@ package com.tosunyan.foodrecipes.main.screens.search
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.inconceptlabs.designsystem.components.emptyitem.EmptyItemData
-import com.tosunyan.foodrecipes.common.utils.replace
+import com.tosunyan.foodrecipes.data.repositories.SavedMealsRepository
 import com.tosunyan.foodrecipes.data.repositories.SearchRepository
 import com.tosunyan.foodrecipes.main.R
-import com.tosunyan.foodrecipes.main.helpers.MealSavingHelper
+import com.tosunyan.foodrecipes.main.utils.WhileUiSubscribed
 import com.tosunyan.foodrecipes.model.MealDetailsModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
@@ -19,24 +19,32 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.seconds
 
-@Suppress("OPT_IN_USAGE")
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class SearchViewModel(
     private val repository: SearchRepository,
-    private val mealSavingHelper: MealSavingHelper,
+    private val savedMealsRepository: SavedMealsRepository,
 ) : ViewModel() {
 
-    private val _meals = MutableStateFlow<List<MealDetailsModel>>(emptyList())
-    val meals = _meals.asStateFlow()
+    private val searchResults = MutableStateFlow<List<MealDetailsModel>>(emptyList())
+    val meals: StateFlow<List<MealDetailsModel>> =
+        combine(
+            searchResults,
+            savedMealsRepository.observeSavedMealIds(),
+        ) { meals, savedIds ->
+            meals.map { it.copy(isSaved = it.id in savedIds) }
+        }.stateIn(
+            scope = viewModelScope,
+            started = WhileUiSubscribed,
+            initialValue = emptyList(),
+        )
 
     private val _searchInput = MutableStateFlow("")
     val searchInput = _searchInput.asStateFlow()
 
     val emptyItemData: StateFlow<EmptyItemData?> =
-        combine(_meals, _searchInput) { items, input ->
+        combine(searchResults, _searchInput) { items, input ->
             when {
                 input.isBlank() -> blankSearchEmptyItemData
                 items.isEmpty() -> noResultsEmptyItemData
@@ -44,15 +52,15 @@ class SearchViewModel(
             }
         }.stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5.seconds),
-            initialValue = blankSearchEmptyItemData
+            started = WhileUiSubscribed,
+            initialValue = blankSearchEmptyItemData,
         )
 
     init {
         _searchInput
             .debounce { if (it.isBlank()) 0L else SearchDebounce }
             .mapLatest { if (it.isBlank()) emptyList() else repository.searchMeals(it) }
-            .onEach { _meals.value = it }
+            .onEach { searchResults.value = it }
             .launchIn(viewModelScope)
     }
 
@@ -66,11 +74,7 @@ class SearchViewModel(
 
     fun onSaveIconClick(meal: MealDetailsModel) {
         viewModelScope.launch {
-            mealSavingHelper.toggleSavedState(meal) { isSaved ->
-                _meals.update { meals ->
-                    meals.replace(meal) { it.copy(isSaved = isSaved) }
-                }
-            }
+            savedMealsRepository.toggleSaved(meal)
         }
     }
 

@@ -1,15 +1,6 @@
 # Roadmap
 
 ## 1. Bugs
-- **Saved status goes stale** – each ViewModel keeps its own `isSaved`. Stale cases: Home (cached
-  random meal, loaded once), Search (results never refreshed) and details opened from a details
-  model. `MealsViewModel.onArgumentsReceive` re-runs on return and refetches the list from the API
-  (saved IDs from Room), which hides the problem but costs a network reload. Expose saved IDs as a
-  `Flow` and `combine` it per screen.
-- **Meals screen reloads on return** – going back from details re-runs the `LaunchedEffect` in
-  `MealsScreen`, so `onArgumentsReceive` shows the loading placeholders and refetches every time.
-  Load once (skip when the arguments are unchanged and the data is loaded) and keep the saved
-  status live with a `Flow`; the saved-status bug above shares this fix.
 - **Missing category info from details** – `MealDetailsViewModel` opens `MealsScreen` with
   `CategoryModel(name, "", "")` because `MealDetailsModel.category` is only a name, so the
   thumbnail and description are missing (Home passes the full model). Make `MealsScreen` take only
@@ -22,6 +13,15 @@
   relaunch from Recents can push the screen again. A `pushIfNotCurrent` guard in `IntentHandler`
   and the portrait lock reduce the risk. Clear `intent.data` after handling. WIP:
   `feature/deep-link-management`.
+- **Search loses its query after returning from details** – open Search, search "curry", open a
+  result and go back: the query and results are cleared and the keyboard opens. The same round trip
+  from Home or Saved Meals keeps the Search state. Found on `fix/live-saved-status` while verifying
+  on a device, not caused by it (not yet checked on `main`). Investigate whether the state is
+  lost with the screen or the ViewModel.
+- **Search shows nothing when saved IDs fail to load** – `SearchViewModel.meals` combines the
+  results with `observeSavedMealIds()`, so if the first Room query throws, the flow never emits and
+  the screen shows an empty list without a message. All screens derive saved status the same way.
+  Decide on one behavior (e.g. fall back to "nothing saved" and log) and apply it everywhere.
 
 ## 2. Quality
 ### Architecture
@@ -58,6 +58,13 @@
   exists in `core:database`). WIP: `feature/unit-testing`. CI already runs `./gradlew test`.
 - **Gradle convention plugins** – cheap, and makes KMP easier.
 - **CI/CD** – add lint, and don't ship a debug APK for production.
+- **Shared `.idea` files** – `.gitignore` ignores all of `.idea/*`, so every contributor has a
+  different IDE setup. Review which files are worth tracking (code style and `codeStyles/`,
+  `inspectionProfiles/`, `dictionaries/`, `runConfigurations/`, `kotlinc.xml`, `compiler.xml`,
+  `markdown.xml`, `.name`) and which must stay local (`workspace.xml`, `caches/`, `modules/`,
+  `deploymentTargetSelector.xml`, `deviceManager.xml`, `misc.xml`, `*.iml`, paths and per-user
+  state). Replace the blanket ignore with the usual allowlist (`.idea/*` plus `!` exceptions) and
+  check `.editorconfig` covers formatting.
 - **DataStore**
 - **Remote Config** – also replaces the random client switch.
 - **A/B Testing** – `depends-on: Remote Config`
@@ -85,7 +92,7 @@
   dialog.
 
 **Needs a backend** (`depends-on: Custom API`)
-- Authentication
+- Authentication – [Sign in with Google via Credential Manager][siwg]
 - Account/registration
 - Private recipes
 - Internal rating
@@ -133,10 +140,11 @@
 
 **App-wide**
 - Settings module (About app, About libraries)
-- Dark theme – check design system support first, then palettes (coolors / Material Basil
-  references)
+- Dark theme – check design system support first, then palettes. References: [coolors
+  palette][coolors], [Material Basil colors][basil-color], [Material color system][m2-color]
 - Tablet support
-- Localization via APIs – cache translations (cost/latency)
+- Localization via APIs – cache translations (cost/latency). Candidates:
+  [LibreTranslate][libretranslate], [DeepL][deepl]
 - Log screens, navigation and actions – `depends-on: Bugfender`
 - Contact support
 - Birthday Special
@@ -156,3 +164,10 @@
 - "Cooking type" label (oven, microwave, etc.)
 - "How To" and "Tips" sections (e.g. *Blini Pancakes*)
 - Referral system, bonus 10 recipes – `depends-on: Custom API` (also listed in the backlog)
+
+[siwg]: https://developer.android.com/identity/sign-in/credential-manager-siwg
+[coolors]: https://coolors.co/f8f9fa-e9ecef-dee2e6-ced4da-adb5bd-6c757d-495057-343a40-212529
+[basil-color]: https://m2.material.io/design/material-studies/basil.html#color
+[m2-color]: https://m2.material.io/design/color/the-color-system.html
+[libretranslate]: https://libretranslate.com/docs/#/translate/post_translate
+[deepl]: https://www.deepl.com/en/pro#developer
