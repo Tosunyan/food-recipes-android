@@ -88,7 +88,8 @@ blindly; review them like any other change.
 
 ## 3. Triage
 
-Present a table: `# | author | file:line | summary | verdict | reason`. Verdicts:
+Show a table in a regular message (see "Asking the user" in `CLAUDE.md`):
+`# | author | file:line | summary | verdict | reason`. Verdicts:
 
 - **Fix**: valid and in scope.
 - **Skip**: wrong, already fixed, duplicate or out of scope; say why.

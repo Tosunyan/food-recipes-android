@@ -214,4 +214,6 @@ duplicates:
   allow or ask case whenever you change the allowlist.
 - Asking the user: put all the details needed to decide (findings, context, options with
   consequences, a recommendation) **in the question itself**. Never ask a bare question and
-  explain afterwards, and don't reduce a decision to terse option labels.
+  explain afterwards, and don't reduce a decision to terse option labels. Tables and long lists
+  (triage tables, dry runs, review findings) are shown first in a regular message, where they
+  render formatted; only afterwards ask, with the key facts repeated in the question.
