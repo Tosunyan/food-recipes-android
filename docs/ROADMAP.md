@@ -87,8 +87,6 @@
   and others.
 
 ## 5. AI Tooling
-- **"What next" answers** – suggestions included merged, deferred or unverified items. Add a
-  `plan-next` skill (or rule) that checks the roadmap against open/merged PRs and WIP branches.
 - **`apply-feedback` skill** – for the owner's bulleted notes on a change: validate each point
   with an independent frontier agent, answer questions, add, replace or reverse `CLAUDE.md`
   rules, then fix.
