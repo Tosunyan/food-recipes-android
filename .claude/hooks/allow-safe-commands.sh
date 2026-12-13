@@ -259,9 +259,14 @@ is_safe_gh() {
             | "run view" | "run list" | "repo view")
             shift 2
             # Exclude --web, which opens a browser.
-            options_match '-R|--repo=[^ ]+|-c|--comments|--json|--limit=[0-9]+|-L|--state=[a-z]+'\
+            options_match '-R|--repo=[^ ]+|-c|--comments|--json|--jq|-q|--limit=[0-9]+|-L'\
+'|--state=[a-z]+'\
 '|-s|--patch|--name-only|--log|--log-failed|--color=[a-z]+|--branch=[^ ]+|-b|--author=[^ ]+|-A'\
 '|--label=[^ ]+|-l|--head|-H|--search|-S' "$@"
+            ;;
+        "project view" | "project list" | "project item-list" | "project field-list")
+            shift 2
+            options_match '--owner(=[^ ]+)?|--format(=json)?|--limit(=[0-9]+)?|--jq|-q' "$@"
             ;;
         *)
             return 1

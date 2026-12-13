@@ -58,7 +58,7 @@ Keep it short; an automated summary (CodeRabbit) is added to the PR separately.
   follow-ups.
 - Add "not verified on device" when the user declined the device check (mandatory); the test
   result is optional.
-- Link related issues (`Closes #<n>`) when applicable.
+- Link the issue the PR solves (`Closes #<n>`; `Refs #<n>` for partial work).
 - No AI attribution or "Generated with" footers.
 
 ## Confirmation

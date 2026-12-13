@@ -140,7 +140,7 @@ it.
   - Declare test data and fakes inside the test class: properties at the top, fakes as nested
     `private class`es at the bottom. Move them to `core:testing` once another test class needs
     them, and depend on it only via `testImplementation(projects.core.testing)`.
-- **Commits**: one commit per roadmap item or refactoring, each building and passing tests;
+- **Commits**: one commit per issue or refactoring, each building and passing tests;
   put refactorings and test infrastructure in their own commits before the fix that uses them.
 
 ## Build & Verify
@@ -180,6 +180,21 @@ config changes need no test: compile them and, where it matters, check on a devi
   is never switched. Verify the branch before every push. Clean up finished worktrees with
   `manage-worktrees` at the start of a session.
 
+## Issues
+
+Planned work, bugs and the backlog live in GitHub Issues and
+[Project 1](https://github.com/users/Tosunyan/projects/1), not in a file.
+
+- Create and edit issues with `create-issue` (types, labels, description sections, priorities).
+- Read them with `gh issue list --label=<label>` and
+  `gh issue view <n> --json title,body,labels,issueType,blockedBy,parent,subIssues,comments`.
+  An open `blockedBy` issue means the work can't start yet.
+- Reference the issue in the PR description (`Closes #<n>`, or `Refs #<n>` for partial work), so it
+  closes on merge. Don't close issues by hand or post findings to them unless asked; report
+  findings to the owner instead.
+- Never create, edit, close or comment on issues, or change project fields, without the owner's
+  confirmation.
+
 ## AI Tooling
 
 Shared by Claude Code and GitHub Copilot CLI — keep everything in the Claude locations, without
@@ -191,7 +206,8 @@ duplicates:
   `.claude/hooks/allow-safe-commands.sh`, that auto-approves an allowlist of single commands:
   `./gradlew` build/test/inspection tasks (no release assembly, `lintFix` or publishing), `git`
   inspection commands plus `git fetch` and `git worktree list`, read-only `gh`
-  `view`/`list`/`diff`/`checks`/`status` (no `--web`), `ls` and `pwd`. Options are matched against
+  `view`/`list`/`diff`/`checks`/`status` (no `--web`) and `gh project`
+  `view`/`list`/`item-list`/`field-list`, `ls` and `pwd`. Options are matched against
   per-command allowlists. Relative paths are trusted only in the project or a registered worktree
   of it. Everything else is prompted. Extend the allowlist there; never allow commits, pushes, or
   destructive commands. Tests: `bash .claude/hooks/allow-safe-commands.test.sh` (run in CI); add an

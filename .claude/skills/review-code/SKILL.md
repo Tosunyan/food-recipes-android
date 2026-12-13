@@ -26,7 +26,7 @@ automatically after ad-hoc changes or before commits.
 2. **Spawn the panel in parallel** as separate subagents with fresh context. Every reviewer gets
    the same prompt:
    - the review target (local changes or PR number);
-   - the **task**: the user's request, the roadmap entry text, or the PR title and description;
+   - the **task**: the user's request, the issue title and body, or the PR title and description;
    - the instruction to perform the **Single Review** from this file
      (`.claude/skills/review-code/SKILL.md`), report findings in the format of step 4, end with a
      verdict of `PASS` (no blocking findings) or `CHANGES REQUESTED`, and not spawn further
@@ -68,8 +68,9 @@ Read the full surrounding code of changed files — don't judge from diff hunks 
 ### 2. What To Check
 
 **Task**
-- The change solves the stated task, nothing outside it was touched, and a finished roadmap item
-  was removed from `docs/ROADMAP.md`. An unsolved task or out-of-scope change is blocking.
+- The change solves the stated task, nothing outside it was touched, and, if the task comes from an
+  issue, the PR description references it (`Closes #<n>`, or `Refs #<n>` for partial work). An
+  unsolved task or out-of-scope change is blocking.
 
 **Project rules**: `CLAUDE.md` is the checklist. Check the diff against its module map,
 dependency direction and Conventions (screens, ViewModels, repositories, Room and migrations,

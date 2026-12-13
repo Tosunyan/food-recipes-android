@@ -38,8 +38,8 @@ afterwards.
   uncommitted changes (see `CLAUDE.md`, Working Rules).
 - Write down the **success condition** and how it will be measured before touching code (e.g.
   "category cells don't resize after load", "janky frames < 1%").
-- Read the relevant code, but treat roadmap notes and your own reading as hypotheses: they can be
-  wrong (e.g. a suggested 1:1 ratio for images that are not square).
+- Read the relevant code, but treat issue descriptions and your own reading as hypotheses: they can
+  be wrong (e.g. a suggested 1:1 ratio for images that are not square).
 
 ## 2. Reproduce On The Device
 
@@ -114,7 +114,7 @@ afterwards.
 - Revert temporary build changes and experiments; `git status` must show only the fix.
 - Restore device settings; delete recordings from `/sdcard` and temp files. These items run on
   every exit path, including a failed reproduction.
-- Remove resolved items from `docs/ROADMAP.md`. Don't add findings, metrics or notes there;
-  report them to the user instead.
+- If the fix resolves an issue, reference it in the PR description (`Closes #<n>`). Don't post
+  findings, metrics or notes to the issue; report them to the user instead.
 - Report the root cause, evidence (numbers/frames), the fix and what remains unverified, then
   commit locally via `commit-and-push`, then offer to push.
