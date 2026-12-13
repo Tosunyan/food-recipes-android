@@ -129,7 +129,7 @@ confirmation before `git push`**, showing the branch and commits. Offer to open 
 - Subagents get fresh context: the task, the relevant artifact (plan or diff) and instructions, not
   the conversation history.
 - Reviewers never modify code; planners never modify files.
-- When the task comes from an issue, the PR description closes it (`Closes #<n>`, see
-  `open-pull-request`). Don't edit or comment on the issue and don't change other issues unless the
-  user asks.
+- When the task comes from an issue, the PR description links it (`Closes #<n>` when it is fully
+  resolved, `Refs #<n>` for partial work; see `open-pull-request`). Don't edit or comment on the
+  issue and don't change other issues unless the user asks.
 - If anything unexpected makes the plan invalid mid-implementation, stop and report to the user.

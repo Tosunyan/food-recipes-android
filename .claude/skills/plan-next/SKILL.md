@@ -19,8 +19,9 @@ candidate against GitHub and git before recommending it.
   candidate, `gh issue view <n> --json body,comments,blockedBy,parent,subIssues`; the WIP branch is
   named in its `## Notes`.
 - Priority and status live in Project 1: `gh project item-list 1 --owner Tosunyan --format json
-  --limit 200`. If that fails (it needs the `project` token scope), say so and order by labels
-  and type instead; the ordering is then advisory and doesn't affect the coverage checks.
+  --limit 200`. If that fails (it needs the `project` token scope), say so. Icebox can't
+  be checked then, so list the candidates by labels and type as Unverified and don't recommend
+  any as Ready until project access works.
 - `gh pr list --state=open --limit=200 --json number,title,headRefName,isDraft`
 - `gh pr list --state=merged --limit=200 --json number,title,headRefName,mergedAt`
 - `git branch -r`

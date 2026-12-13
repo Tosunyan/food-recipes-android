@@ -59,6 +59,8 @@ Keep it short; an automated summary (CodeRabbit) is added to the PR separately.
 - Add "not verified on device" when the user declined the device check (mandatory); the test
   result is optional.
 - Link the issue the PR solves (`Closes #<n>`; `Refs #<n>` for partial work).
+  GitHub ignores closing keywords on a PR that doesn't target `main`: use `Refs #<n>` there and
+  put `Closes #<n>` in the PR that lands on `main`.
 - No AI attribution or "Generated with" footers.
 
 ## Confirmation
