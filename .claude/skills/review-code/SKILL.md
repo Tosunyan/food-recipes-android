@@ -71,45 +71,26 @@ Read the full surrounding code of changed files — don't judge from diff hunks 
 - The change solves the stated task, nothing outside it was touched, and a finished roadmap item
   was removed from `docs/ROADMAP.md`. An unsolved task or out-of-scope change is blocking.
 
-**Correctness**
-- Logic bugs, edge cases, null handling, wrong mapping between `*Dto` / `*Entity` / `*Model`.
-- Coroutines: IO goes through `DispatcherScope` helpers (`withIOResultOrNull`, `ioFlow`, ...);
-  nothing blocks Main; work is launched in `viewModelScope` or another lifecycle-bound scope.
-- State: `ScreenState` updated via `_screenState.update { it.copy(...) }`; no mutable state exposed
-  publicly.
+**Project rules**: `CLAUDE.md` is the checklist. Check the diff against its module map,
+dependency direction and Conventions (screens, ViewModels, repositories, Room and migrations,
+DAOs, constants, declaration order, function bodies, trailing commas, logging, tests). Don't
+apply rules from memory; if this skill and `CLAUDE.md` differ, `CLAUDE.md` wins.
 
-**Architecture** (see `CLAUDE.md`)
-- Module boundaries: features use repositories from `core:data`, never `core:network` /
-  `core:database`; `core:model` stays pure Kotlin.
-- New endpoints are in `ApiService` **and** `KtorClient`, and both clients behave identically.
-- New ViewModels/repositories/helpers are registered in the correct Koin module.
-- Room entity changes bump `MealDatabase.version`.
+**Correctness**: logic bugs, edge cases, null handling, wrong Dto/Entity/Model mapping;
+coroutines don't block Main and run in lifecycle-bound scopes; no mutable state exposed
+publicly; both network clients behave identically.
 
-**Compose / UI**
-- Colors and typography from `AppTheme`, no hardcoded values; user-facing strings in `strings.xml`.
-- Stateless composables with hoisted state; no business logic in composables.
-- Stable `key`s for lazy list items; previews wrapped in `FoodRecipesTheme`.
+**Compose / UI**: user-facing strings in `strings.xml`; stable `key`s for lazy items; no
+business logic in composables.
 
-**Code Quality**
-- Readability: clear names, small focused functions, no deep nesting, no duplication.
-- No dead code, unused parameters, leftover logs/`println`, commented-out code, or unresolved TODOs.
-- No magic numbers or strings — use named constants or resources.
-- Idiomatic Kotlin: `val` over `var`, immutable collections, expression bodies where clearer, scope
-  functions used sensibly, no `!!` without justification.
-- Visibility as narrow as possible (`private` / `internal`).
-- Comments explain *why*, not *what*; KDoc for non-obvious public APIs.
+**Code quality**: no dead code, unused parameters, leftover logs, commented-out code or
+unresolved TODOs; no magic numbers or strings; narrowest visibility; no `!!` without a reason;
+no unused or wildcard imports; named arguments for same-type or boolean parameters.
 
-**Formatting & Style**
-- Kotlin coding conventions and consistency with surrounding code.
-- Lines within 100 characters (code and Markdown).
-- Indentation, blank lines and spacing consistent; no trailing whitespace; files end with a newline.
-- Trailing commas in multi-line parameter/argument lists, matching existing code.
-- No unused or wildcard imports.
-- Named arguments for calls with several parameters of the same type or boolean flags.
+**Build & security**: dependencies only via `gradle/libs.versions.toml`; no secrets or
+`local.properties` / `prod.properties` committed; Markdown lines within 100 characters.
 
-**Build & Security**
-- Dependencies added through `gradle/libs.versions.toml`.
-- No secrets, keystore passwords, API keys, or `local.properties` / `prod.properties` committed.
+Don't skip small issues; they are reported as nits.
 
 ### 3. Verify
 

@@ -87,8 +87,6 @@
   and others.
 
 ## 5. AI Tooling
-- **Review checklist drift** – `review-code` repeats conventions, contradicts `CLAUDE.md`
-  (expression bodies, trailing commas) and is outdated (Room migrations). Point to `CLAUDE.md`.
 - **Reproduce bugs first** – `implement-code` plans bugs from code reading. Run
   `investigate-issue` first for bugs visible on a device.
 - **"What next" answers** – suggestions included merged, deferred or unverified items. Add a
