@@ -87,8 +87,6 @@
   and others.
 
 ## 5. AI Tooling
-- **Parallel sessions** – a session switched the shared checkout, so another pushed the wrong
-  branch to a PR. Use a worktree per session, and keep branch checks before every push.
 - **PR readiness** – before opening a PR, run `./gradlew test`, offer a device check for UI
   changes, and tidy commits only on request.
 - **Hook tests** – the allowlist in `allow-safe-commands.sh` is tested by hand. Add allow/deny

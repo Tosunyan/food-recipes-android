@@ -47,10 +47,11 @@ Resolve the task before planning:
   plan checkpoint.
 - Ask the user only when a decision is expensive to reverse or can't be inferred from the code and
   `CLAUDE.md`.
-- **Bugs**: for a bug visible at runtime, run `investigate-issue` in reproduce-only mode first, on
-  the current checkout, with no branch and no tracked edits. Pass its evidence to the planner. For
-  a bug with a unit-testable cause, the plan starts with a failing test that reproduces it. If no
-  device or reproduction is possible, record that as an assumption.
+- At the start, check for finished worktrees to clean up (`manage-worktrees`, section 5).
+- **Bugs**: for a bug visible at runtime, run `investigate-issue` in reproduce-only mode first,
+  on the current checkout, with no branch and no tracked edits. Pass its evidence to the planner.
+  For a bug with a unit-testable cause, the plan starts with a failing test that reproduces it.
+  If no device or reproduction is possible, record that as an assumption.
 
 ## 2. Plan
 
@@ -84,13 +85,13 @@ re-run step 3 for substantial changes. Don't start implementing before approval.
 
 ## 5. Implement
 
-- Make sure you are on a suitable branch: never `main`. If the caller requires a specific branch
-  (e.g. `address-pr-feedback` fixing a PR head branch), stay on it and don't create a new one.
-  Otherwise, if the approved plan depends on code that exists only on the current unmerged branch,
-  stay on that branch, or branch off it when the user wants separate work or a separate PR.
-  Otherwise create `feature/<name>`, `refactor/<name>` or
-  `fix/<name>` from the latest `origin/main` as described in `commit-and-push`. Don't carry over
-  unrelated changes from the current branch.
+- Work in a worktree (`manage-worktrees`), never on `main`. If the caller requires a specific
+  branch (e.g. `address-pr-feedback` fixing a PR head branch), use that branch's worktree and
+  don't create a new branch. To continue on an existing unmerged branch so the fix lands in the
+  same PR, use that branch's worktree too. If the approved plan depends on code that exists only
+  on an unmerged branch, branch off it from `origin/<branch>`. Otherwise create `feature/<name>`,
+  `refactor/<name>` or `fix/<name>` from the latest `origin/main`. Don't carry over unrelated
+  changes.
 - Spawn an **implementer** subagent (model tier per **Models**) with the approved plan. It follows
   `CLAUDE.md` and the relevant project skills (`add-feature-screen`, `add-api-endpoint`), writes
   the planned tests, runs and compiles the affected modules, and does not commit.

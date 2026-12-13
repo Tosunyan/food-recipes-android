@@ -1,0 +1,88 @@
+---
+name: manage-worktrees
+description: >-
+  Create, set up, clean up and hand over git worktrees, the place for every branch of work.
+---
+
+# Manage Worktrees
+
+Every branch of work lives in its own git worktree, so parallel sessions never switch a shared
+checkout. The main checkout stays on `main` (or detached) and is never switched. Never touch
+another session's checkout.
+
+## 1. Location And Naming
+
+- `<root>` is the main checkout: the first path in `git worktree list`.
+- The worktree path is `<root>-worktrees/<branch with "/" replaced by "-">`. For
+  `feature/foo` in the repository directory `food-recipes-android` that is
+  `<repo-parent>/food-recipes-android-worktrees/feature-foo`. Work out `<root>` from
+  `git worktree list`, because `../` differs when you run from inside a worktree.
+
+## 2. Create
+
+- `git fetch origin`.
+- **New branch**: `git worktree add --no-track -b <branch> <path> origin/main`. Use
+  `origin/<parent>` instead when the work builds on an unmerged feature branch (see
+  `commit-and-push`).
+- **Existing branch** (a PR head, a WIP branch): reuse its worktree if `git worktree list` shows
+  one, otherwise `git worktree add <path> <branch>`. For a branch that exists only on a remote,
+  git creates a tracking branch, which is what you want for a PR head.
+
+## 3. Set Up
+
+Copy the git-ignored `local.properties` into the worktree, and `prod.properties` only if it
+exists. Never stage or commit them. Do all work from inside the worktree; never run `git switch`
+or `git checkout <branch>` in the main checkout.
+
+## 4. No Automatic Removal
+
+Don't remove a worktree after opening or merging its PR: comments may still need addressing.
+
+## 5. Clean Up
+
+Run at the start of a new task or session and on request. If there are no candidates, say
+nothing. Any uncertainty means **keep and report**; never guess.
+
+1. `git fetch --prune origin`, then `git worktree list --porcelain`. Ignore the main checkout and
+   keep detached worktrees.
+2. For each worktree branch take the local tip (`git -C <path> rev-parse HEAD`) and require
+   `git -C <path> status --short` to be empty. A dirty worktree, or one with commits that aren't
+   on the remote, is never offered (the containment rules below prove "nothing unpushed").
+3. Look up the PRs of **this branch**:
+   `gh pr list --head <branch> --state=all --json number,state,headRefOid,mergedAt`. If the call
+   fails or the data is incomplete (e.g. the PR head object is missing even after
+   `git fetch origin pull/<n>/head`), keep the worktree and report why.
+4. Eligibility:
+   - any **open** PR: keep;
+   - **merged or closed** PR: eligible only if `git merge-base --is-ancestor <tip> <headRefOid>`
+     succeeds. This is squash-aware, because `headRefOid` is the last commit of the PR branch. A
+     closed-unmerged PR with later local commits fails the check;
+   - **no PR**: keep. If the tip is reachable from `origin/main`
+     (`git merge-base --is-ancestor <tip> origin/main`), the branch has no work of its own yet
+     and may be a fresh worktree of another session: list it as "no work yet, may be in use by
+     another session" and recommend keeping it. Remove it only if the owner explicitly says so;
+   - anything else (no upstream information, a failed command): keep.
+5. Ask the owner, with all details **in the question** (see `CLAUDE.md`, "Asking the user"): the
+   candidates (path, branch, PR number and state, why eligible, "clean, nothing unpushed"), the
+   kept worktrees with the reason (including "no work yet" ones, recommended to keep), the
+   commands to run, and a recommendation (remove the candidates).
+6. On confirmation, **re-check immediately before removing**: fetch again, and require the branch
+   tip to be unchanged and the worktree still clean and eligible. If anything changed, abort and
+   report. Then run `git worktree remove <path>` (never `--force`) and `git branch -d <branch>`.
+   PRs are squash-merged, so `-d` can refuse a merged branch; only for a branch that passed the
+   containment check, `git branch -D <branch>` is the fallback (mention it in the question).
+   Never remove the worktree you are working in.
+
+## 6. Reviewing A Ready Branch
+
+When work is ready, report the branch name, the worktree path and the commit list
+(`git --no-pager log --oneline origin/main..HEAD`). The owner reviews without changing any
+checkout:
+
+- in Android Studio's Git tool window: the branch popup, then "Compare with <base>" (works for
+  branches checked out in worktrees);
+- by opening the worktree directory as its own project or window, when the branch must be run;
+- on GitHub, in the PR diff, once a PR exists.
+
+Never switch, detach or otherwise change the main checkout or another session's checkout, and
+never apply the diff there as uncommitted changes.

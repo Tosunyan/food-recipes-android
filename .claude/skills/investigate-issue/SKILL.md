@@ -31,12 +31,11 @@ afterwards.
 
 ## 1. Prepare
 
-- (Skip in reproduce-only mode.) Start from a fresh branch off the latest `origin/main` (see
-  `commit-and-push`), named
-  `fix/<short-kebab-name>`. Exception: if the code under investigation exists only on an unmerged
-  feature branch, branch off that branch instead (or stay on it if the user wants the fix in the
-  same PR). Never investigate on an unrelated branch. If there are uncommitted changes, ask the
-  user before stashing or moving them.
+- Fix work happens in a worktree (see `manage-worktrees`): on `fix/<short-kebab-name>` from the
+  latest `origin/main`, from the unmerged feature branch if the code under investigation exists
+  only there, or on an existing unmerged branch's own worktree (no new branch) when the fix should
+  land in the same PR. Never investigate on an unrelated branch. Never touch the owner's
+  uncommitted changes (see `CLAUDE.md`, Working Rules).
 - Write down the **success condition** and how it will be measured before touching code (e.g.
   "category cells don't resize after load", "janky frames < 1%").
 - Read the relevant code, but treat roadmap notes and your own reading as hypotheses: they can be

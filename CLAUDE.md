@@ -175,6 +175,10 @@ config changes need no test: compile them and, where it matters, check on a devi
 - If the base for a change is unclear (a detached HEAD, an existing branch other than `main`, or a
   current branch unrelated to the task), ask for the base before creating a branch.
 - If IDE diagnostics or inspections can't be checked, say so. Never report "no warnings" unchecked.
+- Every branch of work gets a git worktree under `../food-recipes-android-worktrees/` relative to
+  the main checkout (see `manage-worktrees`). The main checkout stays on `main` (or detached) and
+  is never switched. Verify the branch before every push. Clean up finished worktrees with
+  `manage-worktrees` at the start of a session.
 
 ## AI Tooling
 

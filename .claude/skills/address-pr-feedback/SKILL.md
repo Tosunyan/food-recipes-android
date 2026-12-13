@@ -25,10 +25,12 @@ headRepositoryOwner,isCrossRepository,maintainerCanModify,baseRefName,state
    them (`gh pr <cmd> <n> -R <owner>/<repo>`) so it can't pick another PR or repo. The
    `headRepository*` fields only identify the push remote in section 7; never use them for API
    calls or `-R`.
-2. Require a clean worktree (`git status --short` empty) before starting; otherwise ask the user
-   how to isolate their changes. Run `git fetch`, then require `git branch --show-current` ==
-   `headRefName` and `git rev-parse HEAD` == `headRefOid`. Otherwise stop and ask (wrong branch,
-   unpushed or behind commits).
+2. Work in the PR head's worktree (`manage-worktrees`: the existing one, or a new one: run
+   `git fetch` first, then `git worktree add <path> <headRefName>`; for a fork PR fetch the fork's
+   branch and add `-b <headRefName>` on `FETCH_HEAD`) and run every later command from it. In it
+   run `git fetch` again and require `git branch --show-current` == `headRefName`,
+   `git rev-parse HEAD` == `headRefOid` and an empty `git status --short`. Otherwise stop and ask
+   (wrong branch, unpushed or behind commits, uncommitted changes).
 3. Fork PR (`isCrossRepository`): fixes can be committed locally; pushing is possible only if a
    remote for the fork exists and the user has actual push permission (`maintainerCanModify` is
    only a hint; see section 7 (Push)).
@@ -96,11 +98,11 @@ Wait for the user's approval of the table before changing anything.
 - Small fixes (up to ~3 files, ~30 lines): edit directly following `CLAUDE.md` and compile the
   affected modules (docs-only: check line length).
 - Larger fixes: use `implement-code` with the approved items as the task. Tell it to stay on the
-  PR head branch (no new branch), not to push and to skip its PR offer: section 7 here owns the one
-  push confirmation. If it succeeds, skip sections 5 and 6 (it already reviewed and committed), but
-  re-verify the branch and commit (`git branch --show-current`,
-  `git log --oneline <headRefOid>..HEAD`) before section 7. If its review gate fails, stop and
-  report; don't commit.
+  PR head branch's worktree (no new branch), not to push and to skip its PR offer: section 7 here
+  owns the one push confirmation. If it succeeds, skip sections 5 and 6 (it already reviewed and
+  committed), but re-verify, from the worktree, the branch and commit
+  (`git branch --show-current`, `git log --oneline <headRefOid>..HEAD`) before section 7.
+  If its review gate fails, stop and report; don't commit.
 
 ## 5. Review
 

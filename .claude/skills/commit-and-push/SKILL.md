@@ -11,15 +11,13 @@ description: >-
 
 - Never commit directly to `main`.
 - Naming: `feature/<short-kebab-name>`, `refactor/<name>` or `fix/<name>`.
-- Create new branches from the latest `origin/main`, without tracking it:
-  `git fetch origin && git switch --no-track -c <branch> origin/main`.
+- Create a worktree for every branch of work with `manage-worktrees`: from the latest
+  `origin/main`, or from `origin/<feature-branch>` when the work builds on code that exists only on
+  an unmerged feature branch. Never switch branches in the main checkout. The parent branch must be
+  pushed and up to date on the remote first (push it with the usual confirmation if it was never
+  pushed or has unpushed commits). Open the PR against that branch (see `open-pull-request`).
 - If the base is unclear (a detached HEAD, the work isn't on `main`, or the current branch is
   unrelated to the task), ask which base to use before creating a branch.
-- Exception: if the work builds on code that exists only on an unmerged feature branch, branch
-  from that branch instead: `git fetch origin && git switch --no-track -c <branch>
-  origin/<feature-branch>`. The parent branch must be pushed and up to date on the remote first
-  (push it with the usual confirmation if it was never pushed or has unpushed commits). Open the
-  PR against that branch (see `open-pull-request`).
 
 ## Before Committing
 
@@ -57,7 +55,9 @@ git commit -m "Add ingredient filter to search" \
 
 ## Pushing
 
-- Run `git fetch origin` first. If the branch is behind its upstream (`git --no-pager status -sb`)
+- Run all of this from the branch's worktree, and run `git fetch origin` first. Require
+  `git branch --show-current` to equal the branch you intend to push and the commits to push to be
+  only yours. If the branch is behind its upstream (`git --no-pager status -sb`)
   or `origin/main` has moved on (`git --no-pager log --oneline HEAD..origin/main`), tell the user
   and propose a rebase or merge instead of pushing blindly. If the branch was created from a
   feature branch, use `origin/<feature-branch>` instead of `origin/main` here and below.
