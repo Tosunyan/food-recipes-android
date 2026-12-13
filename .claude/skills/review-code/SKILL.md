@@ -69,8 +69,8 @@ Read the full surrounding code of changed files — don't judge from diff hunks 
 
 **Task**
 - The change solves the stated task, nothing outside it was touched, and, if the task comes from an
-  issue, the PR description references it (`Closes #<n>`, or `Refs #<n>` for partial work). An
-  unsolved task or out-of-scope change is blocking.
+  issue, that issue is identified (the PR closes it with `Closes #<n>`, or `Refs #<n>` for partial
+  work). An unsolved task or out-of-scope change is blocking.
 
 **Project rules**: `CLAUDE.md` is the checklist. Check the diff against its module map,
 dependency direction and Conventions (screens, ViewModels, repositories, Room and migrations,
