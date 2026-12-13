@@ -59,6 +59,8 @@ To set up this project on your local machine, follow these steps:
 4. Sync and run the project
 
 ## Roadmap
-Planned work, known bugs and the backlog are tracked in [docs/ROADMAP.md](docs/ROADMAP.md).
+Planned work, known bugs and the backlog are tracked in
+[GitHub Issues](https://github.com/Tosunyan/food-recipes-android/issues) and on the
+[project board](https://github.com/users/Tosunyan/projects/1).
 
 [props]: https://docs.google.com/spreadsheets/d/1MuSYiBYV134sgj6BprrIJxMGM5QlVHRFwMjyO-bLQik/edit

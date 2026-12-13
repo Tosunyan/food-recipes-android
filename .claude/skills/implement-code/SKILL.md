@@ -1,14 +1,13 @@
 ---
 name: implement-code
 description: >-
-  Implement a task or roadmap item through a multi-agent plan, review, implement and commit chain.
+  Implement a task or GitHub issue through a multi-agent plan, review, implement and commit chain.
 ---
 
 # Implement Code
 
-Multi-agent development chain for one task: a roadmap item (`docs/ROADMAP.md`; if it isn't on the
-current branch, read it from `origin/main`) or a free-form request. The main agent orchestrates; the
-work is done by subagents with fresh context.
+Multi-agent development chain for one task: a GitHub issue (`gh issue view <n>`) or a free-form
+request. The main agent orchestrates; the work is done by subagents with fresh context.
 
 Runs only when the user asks to implement something. Do one task per run; if the request bundles
 several, propose how to split it and confirm.
@@ -40,8 +39,10 @@ confirmation.
 
 Resolve the task before planning:
 
-- Read the roadmap entry (including `depends-on` notes and related items) and the code it touches.
-- If a dependency is not done yet, stop and tell the user instead of working around it.
+- Read the issue
+  (`gh issue view <n> --json title,body,labels,issueType,blockedBy,parent,subIssues,comments`), its
+  related issues and the code it touches.
+- If a `blockedBy` issue is still open, stop and tell the user instead of working around it.
 - If the task is vague, define the specifics yourself: scope, behavior, edge cases, what is
   explicitly out of scope. Write these down as **assumptions** so the user can correct them at the
   plan checkpoint.
@@ -102,7 +103,7 @@ re-run step 3 for substantial changes. Don't start implementing before approval.
 - For device bugs, after the implementer finishes, repeat the reproduction from `investigate-issue`
   step 4 on the branch (compare with the baseline), then run only the device and temp-file items
   of its step 5 (restore device settings, delete recordings and temp files). Don't commit or edit
-  the roadmap yet, and only then start the review gate.
+  the issue yet, and only then start the review gate.
 
 ## 6. Review And Commit
 
@@ -128,6 +129,7 @@ confirmation before `git push`**, showing the branch and commits. Offer to open 
 - Subagents get fresh context: the task, the relevant artifact (plan or diff) and instructions, not
   the conversation history.
 - Reviewers never modify code; planners never modify files.
-- When a roadmap item is fully implemented, remove it from `docs/ROADMAP.md` in the same change.
-  Don't add findings, metrics or notes there, and don't edit other items unless the user asks.
+- When the task comes from an issue, the PR description links it (`Closes #<n>` when it is fully
+  resolved, `Refs #<n>` for partial work; see `open-pull-request`). Don't edit or comment on the
+  issue and don't change other issues unless the user asks.
 - If anything unexpected makes the plan invalid mid-implementation, stop and report to the user.
