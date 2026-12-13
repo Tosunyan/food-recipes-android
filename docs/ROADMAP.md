@@ -87,9 +87,6 @@
   and others.
 
 ## 5. AI Tooling
-- **Blocking-only review gate** – `review-code` passes only with zero findings, so nits use up
-  all 3 rounds. Pass when nothing blocks; still fix or waive the non-blocking findings, without
-  another round.
 - **Task-aware review** – reviewers see only the diff. Give them the task (not the implementer's
   reasoning) to check it is solved and in scope, and have them run the affected unit tests.
   Allow a custom panel (e.g. 2 Opus + 1 GPT); keep Claude + GPT as the default.

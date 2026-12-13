@@ -96,8 +96,10 @@ re-run step 3 for substantial changes. Don't start implementing before approval.
 ## 6. Review And Commit
 
 1. Run the **Review Gate** from `.claude/skills/review-code/SKILL.md` on the local changes (two
-   independent reviewers, both must `PASS`, max 3 rounds).
-2. Fixes between rounds are made by an implementer subagent with the findings, not by the reviewers.
+   independent reviewers, no blocking findings, max 3 rounds; nits are fixed or waived once the
+   gate passes, without another round).
+2. Fixes between rounds are made by an implementer subagent with the findings (blocking findings
+   and nits), not by the reviewers.
 3. If the gate still fails after its rounds, don't commit. Go to step 7 and report the remaining
    findings.
 4. Otherwise commit locally following `commit-and-push` (message format, no AI co-author, no

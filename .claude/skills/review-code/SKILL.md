@@ -1,7 +1,7 @@
 ---
 name: review-code
 description: >-
-  Review local changes or a GitHub pull request with two independent reviewers that both must pass.
+  Review local changes or a GitHub pull request with an independent reviewer panel that must pass.
 ---
 
 # Review Code
@@ -22,28 +22,29 @@ automatically after ad-hoc changes or before commits.
 1. **Spawn two reviewers in parallel** as separate subagents with fresh context. Give each the same
    prompt: the review target (local changes or PR number) and the instruction to perform the
    **Single Review** from this file (`.claude/skills/review-code/SKILL.md`), report findings in the
-   format of step 4, end with a verdict of `PASS` or `CHANGES REQUESTED`, and not spawn further
-   reviewers. Use a frontier-level model for each, from different vendors: one Anthropic (Claude)
-   and one OpenAI (GPT), each the most capable available. If a vendor's model isn't available, tell
-   the user which reviewer was substituted.
+   format of step 4, end with a verdict of `PASS` (no blocking findings) or `CHANGES REQUESTED`, and
+   not spawn further reviewers. Use a frontier-level model for each, from different vendors: one
+   Anthropic (Claude) and one OpenAI (GPT), each the most capable available. If a vendor's model
+   isn't available, tell the user which reviewer was substituted.
 2. **Keep them independent**: don't pass the implementer's reasoning, the conversation history, or
    the other reviewer's findings. Each reviewer covers the full scope.
 3. **Consolidate** both reports: merge duplicates and note which reviewer(s) raised each finding.
-4. **Satisfied** means both reviewers return `PASS` — no findings left, except ones the user
-   explicitly waived.
+4. **Satisfied** means every reviewer returns `PASS`; nits don't block.
 5. **Iterate** (local changes only). Fix findings only when another skill (e.g. `implement-code`)
    invoked the gate or the user asked for fixes; for a plain review request, report the consolidated
    findings and ask before changing any code.
-   - Fix all findings, then run a **new** pair of reviewers on the updated changes. Tell them which
-     findings the user waived, so they aren't re-raised.
-   - Maximum **3** rounds. If either reviewer still requests changes after round 3, stop and present
-     the remaining findings to the user to fix, waive, or discuss.
+   - Fix all **blocking** findings, then run a **new** pair of reviewers on the updated changes.
+     Tell them which findings the user waived, so they aren't re-raised.
+   - Once the gate passes, the implementer fixes each nit, or the user waives it with a one-line
+     reason. This is a single pass with no new review round; re-run compile and tests only.
+   - Maximum **3** blocking rounds. If either reviewer still requests changes after round 3, stop
+     and present the remaining findings to the user to fix, waive, or discuss.
    - If a finding is wrong or conflicts with the user's intent, don't silently ignore it — ask the
      user to waive it.
 6. **Pull requests**: report the consolidated findings only; don't modify code or post comments on
    GitHub unless the user explicitly asks to.
-7. **Final summary**: rounds run, findings fixed, findings waived, and the final verdict of each
-   reviewer.
+7. **Final summary**: rounds run, findings fixed, findings waived, nits fixed and waived, and the
+   final verdict of each reviewer.
 
 ## Single Review
 
@@ -107,7 +108,17 @@ Compile the affected modules (e.g. `./gradlew :feature:main:compileDebugKotlin`)
 
 ### 4. Report
 
+Label every finding `[blocking]` or `[nit]`.
+
+- **Blocking**: a bug; failed or missing verification (compile, tests); the task isn't solved or
+  the change is out of scope; an architecture or module-boundary violation; a security issue; a
+  `CLAUDE.md` rule whose violation changes behavior or breaks tooling, e.g. build configuration,
+  Room migrations or schema export, committed secrets, dependencies outside the version catalog.
+- **Nit**: everything else, including pure style, naming, formatting, ordering and comment
+  violations, even of explicit `CLAUDE.md` rules (trailing commas, declaration order, block
+  bodies, constant naming).
+
 Group findings by severity — **Bug**, **Design**, **Quality**, **Style/Formatting** — each with
 `file:line`, the problem, and a concrete fix. If nothing is found in a category, omit it. End with a
-verdict: `PASS` (no findings) or `CHANGES REQUESTED`. As a reviewer, never modify code or post
-comments on GitHub.
+verdict: `PASS` when no finding is blocking (list the nits) or `CHANGES REQUESTED` when at least
+one is. As a reviewer, never modify code or post comments on GitHub.
