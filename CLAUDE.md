@@ -152,8 +152,11 @@ it.
 ```
 
 Instrumentation tests (e.g. `./gradlew :core:database:connectedDebugAndroidTest`) need a device.
-There are almost no tests yet; verify changes by compiling the affected modules and, where it
-matters, on a device.
+Unit tests cover mappers, repositories and ViewModels in `core:common`, `core:data`,
+`core:network` and `feature:main`. Logic changes (mappers, repositories, ViewModels, DAOs,
+migrations, bug fixes) come with a test in the same commit, following the Tests conventions
+above; run the affected module (`./gradlew :feature:main:test`). Pure UI, styling, docs and
+config changes need no test: compile them and, where it matters, check on a device.
 
 ## Local Setup & Secrets
 

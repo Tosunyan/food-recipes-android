@@ -57,7 +57,8 @@ returns:
 - files/modules to change or add, following the module boundaries and conventions in `CLAUDE.md`,
 - ordered implementation steps,
 - risks, alternatives considered and open questions,
-- how it will be verified (compile commands; tests if the change warrants them).
+- how it will be verified: compile commands, the tests to add or update for logic changes (see
+  `CLAUDE.md`, Build & Verify), or why none are needed.
 
 The planner never edits files.
 
@@ -87,8 +88,8 @@ re-run step 3 for substantial changes. Don't start implementing before approval.
   `fix/<name>` from the latest `origin/main` as described in `commit-and-push`. Don't carry over
   unrelated changes from the current branch.
 - Spawn an **implementer** subagent (model tier per **Models**) with the approved plan. It follows
-  `CLAUDE.md` and the relevant project skills (`add-feature-screen`, `add-api-endpoint`), compiles
-  the affected modules, and does not commit.
+  `CLAUDE.md` and the relevant project skills (`add-feature-screen`, `add-api-endpoint`), writes
+  the planned tests, runs and compiles the affected modules, and does not commit.
 - The implementer reports what it did, deviations from the plan with reasons, blockers and open
   questions. Don't let it silently expand scope; extra findings go to the summary instead.
 

@@ -87,8 +87,6 @@
   and others.
 
 ## 5. AI Tooling
-- **Stale test guidance** – `CLAUDE.md` still says there are almost no tests. Update it and decide
-  whether `implement-code` should require tests for logic changes.
 - **Blocking-only review gate** – `review-code` passes only with zero findings, so nits use up
   all 3 rounds. Pass when nothing blocks; still fix or waive the non-blocking findings, without
   another round.
