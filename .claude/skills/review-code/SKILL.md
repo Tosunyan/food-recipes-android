@@ -19,31 +19,37 @@ This skill has two parts:
 Runs when the user asks for a review or when another skill (e.g. `implement-code`) invokes it; not
 automatically after ad-hoc changes or before commits.
 
-1. **Spawn two reviewers in parallel** as separate subagents with fresh context. Give each the same
-   prompt: the review target (local changes or PR number) and the instruction to perform the
-   **Single Review** from this file (`.claude/skills/review-code/SKILL.md`), report findings in the
-   format of step 4, end with a verdict of `PASS` (no blocking findings) or `CHANGES REQUESTED`, and
-   not spawn further reviewers. Use a frontier-level model for each, from different vendors: one
-   Anthropic (Claude) and one OpenAI (GPT), each the most capable available. If a vendor's model
-   isn't available, tell the user which reviewer was substituted.
-2. **Keep them independent**: don't pass the implementer's reasoning, the conversation history, or
-   the other reviewer's findings. Each reviewer covers the full scope.
-3. **Consolidate** both reports: merge duplicates and note which reviewer(s) raised each finding.
-4. **Satisfied** means every reviewer returns `PASS`; nits don't block.
-5. **Iterate** (local changes only). Fix findings only when another skill (e.g. `implement-code`)
+1. **Choose the panel.** Default: two reviewers, the most capable available Claude (Anthropic)
+   model and the most capable available GPT (OpenAI) model. A panel the user names (any size, any
+   models, e.g. 2 Opus + 1 GPT) replaces the default. If a model isn't available, tell the user
+   which one was substituted.
+2. **Spawn the panel in parallel** as separate subagents with fresh context. Every reviewer gets
+   the same prompt:
+   - the review target (local changes or PR number);
+   - the **task**: the user's request, the roadmap entry text, or the PR title and description;
+   - the instruction to perform the **Single Review** from this file
+     (`.claude/skills/review-code/SKILL.md`), report findings in the format of step 4, end with a
+     verdict of `PASS` (no blocking findings) or `CHANGES REQUESTED`, and not spawn further
+     reviewers.
+3. **Keep them independent**: don't pass the implementer's reasoning, the plan, the conversation
+   history or other reviewers' findings. The task statement is allowed. Each reviewer covers the
+   full scope.
+4. **Consolidate** all reports: merge duplicates and note which reviewer(s) raised each finding.
+5. **Satisfied** means every reviewer returns `PASS`; nits don't block.
+6. **Iterate** (local changes only). Fix findings only when another skill (e.g. `implement-code`)
    invoked the gate or the user asked for fixes; for a plain review request, report the consolidated
    findings and ask before changing any code.
-   - Fix all **blocking** findings, then run a **new** pair of reviewers on the updated changes.
+   - Fix all **blocking** findings, then run a **new** panel on the updated changes.
      Tell them which findings the user waived, so they aren't re-raised.
    - Once the gate passes, the implementer fixes each nit, or the user waives it with a one-line
      reason. This is a single pass with no new review round; re-run compile and tests only.
-   - Maximum **3** blocking rounds. If either reviewer still requests changes after round 3, stop
+   - Maximum **3** blocking rounds. If any reviewer still requests changes after round 3, stop
      and present the remaining findings to the user to fix, waive, or discuss.
    - If a finding is wrong or conflicts with the user's intent, don't silently ignore it — ask the
      user to waive it.
-6. **Pull requests**: report the consolidated findings only; don't modify code or post comments on
+7. **Pull requests**: report the consolidated findings only; don't modify code or post comments on
    GitHub unless the user explicitly asks to.
-7. **Final summary**: rounds run, findings fixed, findings waived, nits fixed and waived, and the
+8. **Final summary**: rounds run, findings fixed, findings waived, nits fixed and waived, and the
    final verdict of each reviewer.
 
 ## Single Review
@@ -60,6 +66,10 @@ automatically after ad-hoc changes or before commits.
 Read the full surrounding code of changed files — don't judge from diff hunks alone.
 
 ### 2. What To Check
+
+**Task**
+- The change solves the stated task, nothing outside it was touched, and a finished roadmap item
+  was removed from `docs/ROADMAP.md`. An unsolved task or out-of-scope change is blocking.
 
 **Correctness**
 - Logic bugs, edge cases, null handling, wrong mapping between `*Dto` / `*Entity` / `*Model`.
@@ -104,7 +114,9 @@ Read the full surrounding code of changed files — don't judge from diff hunks 
 ### 3. Verify
 
 Compile the affected modules (e.g. `./gradlew :feature:main:compileDebugKotlin`), or run
-`./gradlew app:assembleDebug` for broad changes. Use IDE diagnostics/inspections when available.
+`./gradlew app:assembleDebug` for broad changes, and run the affected modules' unit tests
+(`./gradlew :<module>:test`). Don't run instrumentation tests; say that they weren't run. Failing
+tests are blocking. Use IDE diagnostics/inspections when available.
 
 ### 4. Report
 

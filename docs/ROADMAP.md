@@ -87,9 +87,6 @@
   and others.
 
 ## 5. AI Tooling
-- **Task-aware review** – reviewers see only the diff. Give them the task (not the implementer's
-  reasoning) to check it is solved and in scope, and have them run the affected unit tests.
-  Allow a custom panel (e.g. 2 Opus + 1 GPT); keep Claude + GPT as the default.
 - **Review checklist drift** – `review-code` repeats conventions, contradicts `CLAUDE.md`
   (expression bodies, trailing commas) and is outdated (Room migrations). Point to `CLAUDE.md`.
 - **Reproduce bugs first** – `implement-code` plans bugs from code reading. Run
