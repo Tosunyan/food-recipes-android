@@ -47,6 +47,10 @@ Resolve the task before planning:
   plan checkpoint.
 - Ask the user only when a decision is expensive to reverse or can't be inferred from the code and
   `CLAUDE.md`.
+- **Bugs**: for a bug visible at runtime, run `investigate-issue` in reproduce-only mode first, on
+  the current checkout, with no branch and no tracked edits. Pass its evidence to the planner. For
+  a bug with a unit-testable cause, the plan starts with a failing test that reproduces it. If no
+  device or reproduction is possible, record that as an assumption.
 
 ## 2. Plan
 
@@ -58,7 +62,7 @@ returns:
 - ordered implementation steps,
 - risks, alternatives considered and open questions,
 - how it will be verified: compile commands, the tests to add or update for logic changes (see
-  `CLAUDE.md`, Build & Verify), or why none are needed.
+  `CLAUDE.md`, Build & Verify), or why none are needed; for bugs: the reproduction to repeat.
 
 The planner never edits files.
 
@@ -92,6 +96,10 @@ re-run step 3 for substantial changes. Don't start implementing before approval.
   the planned tests, runs and compiles the affected modules, and does not commit.
 - The implementer reports what it did, deviations from the plan with reasons, blockers and open
   questions. Don't let it silently expand scope; extra findings go to the summary instead.
+- For device bugs, after the implementer finishes, repeat the reproduction from `investigate-issue`
+  step 4 on the branch (compare with the baseline), then run only the device and temp-file items
+  of its step 5 (restore device settings, delete recordings and temp files). Don't commit or edit
+  the roadmap yet, and only then start the review gate.
 
 ## 6. Review And Commit
 

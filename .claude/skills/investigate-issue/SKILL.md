@@ -10,9 +10,29 @@ description: >-
 Use for bugs, jank, layout shifts and other runtime issues ("it lags", "it jumps", "it crashes").
 The rule: **no assumptions without device evidence, no fix without before/after proof.**
 
+## Reproduce-only mode
+
+Applies when called from `implement-code`. Run step 1 without the branch bullet, then step 2, and
+record the success condition and the baseline. It is **non-mutating**: it only installs, runs and
+observes the **current build** of whatever is checked out. It creates no branch, doesn't stash and
+doesn't edit tracked files. If the investigation needs a temporary tracked change (e.g. making the
+build non-debuggable for a performance measurement, or removing `animateItem()`), that part waits
+for the worktree in `implement-code` step 5, or is done in a scratch worktree that is removed
+afterwards.
+
+- Work on the checkout that has the code under investigation. For code that exists only on an
+  unmerged feature branch, use that branch's checkout, read-only.
+- Run the device and temp-file items of step 5 (restore device settings such as `debug.layout` and
+  animation scales, delete recordings from `/sdcard`, remove temporary files) **in every outcome,
+  including a failed reproduction**.
+- Return the evidence: success condition, steps, baseline numbers or frames, the root cause if
+  found, or "not reproducible" with what was tried. Steps 3–4 are skipped; `implement-code`
+  repeats the reproduction after the fix, then runs the cleanup again.
+
 ## 1. Prepare
 
-- Start from a fresh branch off the latest `origin/main` (see `commit-and-push`), named
+- (Skip in reproduce-only mode.) Start from a fresh branch off the latest `origin/main` (see
+  `commit-and-push`), named
   `fix/<short-kebab-name>`. Exception: if the code under investigation exists only on an unmerged
   feature branch, branch off that branch instead (or stay on it if the user wants the fix in the
   same PR). Never investigate on an unrelated branch. If there are uncommitted changes, ask the
@@ -93,7 +113,8 @@ The rule: **no assumptions without device evidence, no fix without before/after 
 ## 5. Clean Up And Report
 
 - Revert temporary build changes and experiments; `git status` must show only the fix.
-- Restore device settings; delete recordings from `/sdcard` and temp files.
+- Restore device settings; delete recordings from `/sdcard` and temp files. These items run on
+  every exit path, including a failed reproduction.
 - Remove resolved items from `docs/ROADMAP.md`. Don't add findings, metrics or notes there;
   report them to the user instead.
 - Report the root cause, evidence (numbers/frames), the fix and what remains unverified, then

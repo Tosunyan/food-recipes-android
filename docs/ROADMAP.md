@@ -87,8 +87,6 @@
   and others.
 
 ## 5. AI Tooling
-- **Reproduce bugs first** – `implement-code` plans bugs from code reading. Run
-  `investigate-issue` first for bugs visible on a device.
 - **"What next" answers** – suggestions included merged, deferred or unverified items. Add a
   `plan-next` skill (or rule) that checks the roadmap against open/merged PRs and WIP branches.
 - **`apply-feedback` skill** – for the owner's bulleted notes on a change: validate each point
