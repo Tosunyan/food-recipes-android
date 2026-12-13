@@ -47,11 +47,17 @@ nothing. Any uncertainty means **keep and report**; never guess.
    keep detached worktrees.
 2. For each worktree branch take the local tip (`git -C <path> rev-parse HEAD`) and require
    `git -C <path> status --short` to be empty. A dirty worktree, or one with commits that aren't
-   on the remote, is never offered (the containment rules below prove "nothing unpushed").
+   on the remote, is never offered (the containment rules below prove "nothing unpushed"). Also
+   run `git -C <path> status --short --ignored`: build output (`build/`, `.gradle/`, `.kotlin/`)
+   and copies of `local.properties`/`prod.properties` identical to the main checkout's (`cmp`)
+   are fine; any other ignored file, or a differing properties file, goes into the question and
+   removal waits for the owner's decision.
 3. Look up the PRs of **this branch**:
-   `gh pr list --head <branch> --state=all --json number,state,headRefOid,mergedAt`. If the call
-   fails or the data is incomplete (e.g. the PR head object is missing even after
-   `git fetch origin pull/<n>/head`), keep the worktree and report why.
+   `gh pr list --head <branch> --state=all --limit 200 --json
+   number,state,headRefOid,mergedAt,headRepositoryOwner,headRepository`. A PR counts only if its
+   head repository matches this one (`gh repo view --json nameWithOwner`). If the call fails, the
+   result count reaches the limit, or the data is incomplete (e.g. the PR head object is missing
+   even after `git fetch origin pull/<n>/head`), keep the worktree and report why.
 4. Eligibility:
    - any **open** PR: keep;
    - **merged or closed** PR: eligible only if `git merge-base --is-ancestor <tip> <headRefOid>`
@@ -67,7 +73,8 @@ nothing. Any uncertainty means **keep and report**; never guess.
    kept worktrees with the reason (including "no work yet" ones, recommended to keep), the
    commands to run, and a recommendation (remove the candidates).
 6. On confirmation, **re-check immediately before removing**: fetch again, and require the branch
-   tip to be unchanged and the worktree still clean and eligible. If anything changed, abort and
+   tip to be unchanged and the worktree still clean (including ignored files), with the PR lookup
+   (limit and repository match) and eligibility unchanged. If anything changed, abort and
    report. Then run `git worktree remove <path>` (never `--force`) and `git branch -d <branch>`.
    PRs are squash-merged, so `-d` can refuse a merged branch; only for a branch that passed the
    containment check, `git branch -D <branch>` is the fallback (mention it in the question).

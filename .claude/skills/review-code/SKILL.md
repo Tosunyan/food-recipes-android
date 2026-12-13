@@ -97,7 +97,9 @@ Don't skip small issues; they are reported as nits.
 Compile the affected modules (e.g. `./gradlew :feature:main:compileDebugKotlin`), or run
 `./gradlew app:assembleDebug` for broad changes, and run the affected modules' unit tests
 (`./gradlew :<module>:test`). Don't run instrumentation tests; say that they weren't run. Failing
-tests are blocking. Use IDE diagnostics/inspections when available.
+tests are blocking. Use IDE diagnostics/inspections when available. For a PR, run these checks in
+a worktree at the PR head (`manage-worktrees`) after verifying `git rev-parse HEAD` == the PR's
+`headRefOid`; never test the reviewer's current branch for a PR.
 
 ### 4. Report
 

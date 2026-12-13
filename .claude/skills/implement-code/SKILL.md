@@ -49,7 +49,9 @@ Resolve the task before planning:
   `CLAUDE.md`.
 - At the start, check for finished worktrees to clean up (`manage-worktrees`, section 5).
 - **Bugs**: for a bug visible at runtime, run `investigate-issue` in reproduce-only mode first,
-  on the current checkout, with no branch and no tracked edits. Pass its evidence to the planner.
+  on the checkout that contains the bug (the existing worktree of the branch that has it, see
+  `manage-worktrees`, otherwise the current checkout), with no new branch and no tracked
+  edits. Pass its evidence to the planner.
   For a bug with a unit-testable cause, the plan starts with a failing test that reproduces it.
   If no device or reproduction is possible, record that as an assumption.
 

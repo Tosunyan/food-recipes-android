@@ -21,7 +21,10 @@ so verify every candidate against GitHub and git before recommending it.
 - `gh pr list --state=merged --limit=200 --json number,title,headRefName,mergedAt`
 - `git branch -r`
 - `git --no-pager log --oneline -n100 origin/main`
-
+- If `git rev-parse --is-shallow-repository` prints `true`, run `git fetch --unshallow` or mark
+  the commit-history check Unverified. If `git config --get-all remote.origin.fetch` isn't the
+  default `+refs/heads/*:refs/remotes/origin/*`, `git branch -r` may omit branches: fetch the
+  needed branches or mark branch discovery Unverified. Unverified items are never Ready.
 ## 2. Check Each Candidate
 
 The recent-PR window isn't enough. For **each** candidate item pick one or two distinctive

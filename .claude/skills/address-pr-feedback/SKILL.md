@@ -26,11 +26,14 @@ headRepositoryOwner,isCrossRepository,maintainerCanModify,baseRefName,state
    `headRepository*` fields only identify the push remote in section 7; never use them for API
    calls or `-R`.
 2. Work in the PR head's worktree (`manage-worktrees`: the existing one, or a new one: run
-   `git fetch` first, then `git worktree add <path> <headRefName>`; for a fork PR fetch the fork's
-   branch and add `-b <headRefName>` on `FETCH_HEAD`) and run every later command from it. In it
-   run `git fetch` again and require `git branch --show-current` == `headRefName`,
-   `git rev-parse HEAD` == `headRefOid` and an empty `git status --short`. Otherwise stop and ask
-   (wrong branch, unpushed or behind commits, uncommitted changes).
+   `git fetch` first, then `git worktree add -b pr-<n>-<headRefName with "/" replaced by "-">
+   <path> <ref>`, where `<ref>` is `origin/<headRefName>`, or for a fork PR the fork's branch
+   fetched as `FETCH_HEAD`; the unique local name can't clash with another branch) and run every
+   later command from it. In it run `git fetch` again and require `git branch --show-current` ==
+   the local branch (the one just created, or `headRefName` for an existing worktree of the PR
+   branch), `git rev-parse HEAD` == `headRefOid` and an empty `git status --short`. Otherwise
+   stop and ask (wrong branch, unpushed or behind commits, uncommitted changes). Pushes still go
+   to `headRefName` (section 7).
 3. Fork PR (`isCrossRepository`): fixes can be committed locally; pushing is possible only if a
    remote for the fork exists and the user has actual push permission (`maintainerCanModify` is
    only a hint; see section 7 (Push)).
