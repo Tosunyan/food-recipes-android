@@ -14,8 +14,8 @@ so it can be picked up by `implement-code` without guessing.
 
 - Search for duplicates first:
   `gh issue list --state=all --limit=20 --search <keyword>` (one unquoted word per call), and check
-  the open PRs and the WIP branches in `git branch -r`. If one
-  exists, offer to update it (see *Editing*) instead.
+  the open PRs and the WIP branches in `git branch -r`. If one exists,
+  offer to update it (see *Editing*) instead.
 - Read the code the issue touches. Don't write a hypothesis as a fact; mark unverified claims
   ("not yet checked on `main`").
 - Creating issues touches shared state, so **always ask the user for confirmation** before
