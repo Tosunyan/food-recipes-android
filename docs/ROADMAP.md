@@ -57,7 +57,9 @@
 - **Tests** – mappers, ViewModels, DAO. Start now (a migration test already
   exists in `core:database`). WIP: `feature/unit-testing`. CI already runs `./gradlew test`.
 - **Gradle convention plugins** – cheap, and makes KMP easier.
-- **CI/CD** – add lint, and don't ship a debug APK for production.
+- **CI/CD** – add lint, and don't ship a debug APK for production. Add ktlint or detekt set up
+  for our conventions (PascalCase constants, blank line after class headers), a Markdown
+  line-length check, and allow their Gradle tasks in `allow-safe-commands.sh`.
 - **Shared `.idea` files** – `.gitignore` ignores all of `.idea/*`, so every contributor has a
   different IDE setup. Review which files are worth tracking (code style and `codeStyles/`,
   `inspectionProfiles/`, `dictionaries/`, `runConfigurations/`, `kotlinc.xml`, `compiler.xml`,
@@ -84,7 +86,40 @@
   setup (bundled SQLite driver), Coil 3, Ktor only (drop Retrofit), Koin without Android-only APIs
   and others.
 
-## 5. Backlog
+## 5. AI Tooling
+- **Lost CodeRabbit rule** – `@coderabbitai resolve` after addressing feedback on the owner's PRs
+  (commit `525d509`) never reached a branch. Restore it in `address-pr-feedback`.
+- **Stale test guidance** – `CLAUDE.md` still says there are almost no tests. Update it and decide
+  whether `implement-code` should require tests for logic changes.
+- **Blocking-only review gate** – `review-code` passes only with zero findings, so nits use up
+  all 3 rounds. Pass when nothing blocks; still fix or waive the non-blocking findings, without
+  another round.
+- **Task-aware review** – reviewers see only the diff. Give them the task (not the implementer's
+  reasoning) to check it is solved and in scope, and have them run the affected unit tests.
+  Allow a custom panel (e.g. 2 Opus + 1 GPT); keep Claude + GPT as the default.
+- **Review checklist drift** – `review-code` repeats conventions, contradicts `CLAUDE.md`
+  (expression bodies, trailing commas) and is outdated (Room migrations). Point to `CLAUDE.md`.
+- **Reproduce bugs first** – `implement-code` plans bugs from code reading. Run
+  `investigate-issue` first for bugs visible on a device.
+- **"What next" answers** – suggestions included merged, deferred or unverified items. Add a
+  `plan-next` skill (or rule) that checks the roadmap against open/merged PRs and WIP branches.
+- **`apply-feedback` skill** – for the owner's bulleted notes on a change: validate each point
+  with an independent frontier agent, answer questions, add, replace or reverse `CLAUDE.md`
+  rules, then fix.
+- **Commit when green** – ad-hoc work stays uncommitted after a passing review. Commit locally
+  once verified, as `implement-code` does; only pushing needs confirmation.
+- **Respect the owner's work** – don't revert edits the AI didn't make, and ask for the base when
+  on a detached HEAD or unrelated branch. Say when IDE warnings can't be checked.
+- **Parallel sessions** – a session switched the shared checkout, so another pushed the wrong
+  branch to a PR. Use a worktree per session, and keep branch checks before every push.
+- **PR readiness** – before opening a PR, run `./gradlew test`, offer a device check for UI
+  changes, and tidy commits only on request.
+- **Hook tests** – the allowlist in `allow-safe-commands.sh` is tested by hand. Add allow/deny
+  test cases and run them in CI.
+- **Skill hygiene** – skills should describe processes, not versions (AGP 9 once slipped into
+  `upgrade-dependencies`). Fix stale references (`feature/roadmap` in `implement-code`).
+
+## 6. Backlog
 **Deferred** (needs work in another repository, so more hassle)
 - **SnackBar component**
 - **Saved-meal notification** – `depends-on: SnackBar component`. WIP: `feature/notificaiton`
@@ -153,14 +188,14 @@
 - Spoonacular API (more features) – check rate limits and pricing
 - Basil design reference (Material study)
 
-## 6. Due to Validation
+## 7. Due to Validation
 - Make ingredient values bold
 - Show the bottom navigation on all screens – needs restructuring, since details/meals screens sit
   outside the tab navigator
 - Badges on the app (new recipes, etc.)
 - Text copy for *Cooking Process* and *Ingredients*
 
-## 7. API Limitations
+## 8. API Limitations
 - "Cooking type" label (oven, microwave, etc.)
 - "How To" and "Tips" sections (e.g. *Blini Pancakes*)
 - Referral system, bonus 10 recipes – `depends-on: Custom API` (also listed in the backlog)
