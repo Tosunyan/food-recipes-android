@@ -87,9 +87,6 @@
   and others.
 
 ## 5. AI Tooling
-- **`apply-feedback` skill** – for the owner's bulleted notes on a change: validate each point
-  with an independent frontier agent, answer questions, add, replace or reverse `CLAUDE.md`
-  rules, then fix.
 - **Commit when green** – ad-hoc work stays uncommitted after a passing review. Commit locally
   once verified, as `implement-code` does; only pushing needs confirmation.
 - **Respect the owner's work** – don't revert edits the AI didn't make, and ask for the base when
