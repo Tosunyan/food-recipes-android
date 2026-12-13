@@ -64,7 +64,25 @@ removed="$worktrees/removed"
 git_scratch worktree add -q -b removed "$removed" >/dev/null 2>&1
 rm -rf "$removed"
 mkdir -p "$base/elsewhere/sub"
-
+# A recreated sibling holding a copy of another registered worktree's ".git" file
+copied="$worktrees/copied"
+git_scratch worktree add -q -b copied "$copied" >/dev/null 2>&1
+rm -rf "$copied"
+mkdir -p "$copied"
+cp "$registered/.git" "$copied/.git"
+# A worktree whose back-link is relative to its admin directory (as "git worktree add
+# --relative-paths" writes it). Resolved against the hook's own working directory ($deep) instead,
+# the same path points at the recreated sibling that holds a copy of its ".git" file.
+rel_worktree="$scratch/relative"
+git_scratch worktree add -q -b relative "$rel_worktree" >/dev/null 2>&1
+printf '../../../relative/.git\n' > "$scratch/.git/worktrees/relative/gitdir"
+deep="$base/x/y/z"
+mkdir -p "$deep"
+rel_copy="$base/relative"
+git_scratch worktree add -q -b relative-copy "$rel_copy" >/dev/null 2>&1
+rm -rf "$rel_copy"
+mkdir -p "$rel_copy"
+cp "$rel_worktree/.git" "$rel_copy/.git"
 # Directories named like a trusted one plus a trailing newline, which command substitution strips
 newline_registered="$registered"$'\n'
 for dir in "$newline_project" "$newline_registered"; do
@@ -82,7 +100,8 @@ run_hook() {
     local cmd="$1" cwd="${2-$project}" project_dir="${3-$project}"
     local payload output code
     payload="$(jq -cn --arg c "$cmd" --arg d "$cwd" '{tool_input: {command: $c}, cwd: $d}')"
-    output="$(printf '%s' "$payload" | CLAUDE_PROJECT_DIR="$project_dir" bash "$hook")"
+    output="$(printf '%s' "$payload" |
+        (cd "${hook_workdir:-$PWD}" && CLAUDE_PROJECT_DIR="$project_dir" bash "$hook"))"
     code=$?
     if [[ $code -ne 0 ]]; then
         echo "EXIT:$code"
@@ -205,6 +224,15 @@ expect_ask "git status" "$registered" "$separate"
 expect_ask "git status" "$swapped" "$scratch"
 expect_ask "git status" "$outside" "$scratch"
 expect_ask "git status" "$removed" "$scratch"
+expect_ask "git status" "$copied" "$scratch"
+expect_ask "git status" "$copied" "$copied"
+expect_ask "git status" "$copied" "$registered"
+expect_allow "git status" "$rel_worktree" "$scratch"
+hook_workdir="$deep"
+expect_ask "git status" "$rel_copy" "$scratch"
+expect_allow "git status" "$rel_worktree" "$scratch"
+hook_workdir=
+expect_allow "git status" "$registered" "$registered"
 
 # A session rooted in a worktree trusts the main checkout and registered siblings, and nothing
 # once its own directory stops being a live checkout

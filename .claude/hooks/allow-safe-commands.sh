@@ -72,9 +72,20 @@ is_checkout_of_project() {
     gitdir="$(canonical_path "$gitdir")" || return 1
     if [[ "$path" == "$main_worktree" ]]; then
         [[ "$gitdir" == "$project_common_dir" ]]
-    else
-        [[ "$gitdir" == "$project_common_dir"/worktrees/* ]]
+        return
     fi
+    [[ "$gitdir" == "$project_common_dir"/worktrees/* ]] || return 1
+    # The admin directory must point back at this checkout's own ".git". A copy of another
+    # worktree's ".git" file in a recreated directory points at that worktree's admin directory.
+    local backlink
+    backlink="$(cat "$gitdir/gitdir" 2>/dev/null; printf x)" || return 1
+    backlink="${backlink%x}"
+    backlink="${backlink%$'\n'}"
+    [[ "$backlink" == */.git ]] || return 1
+    # Git may store the back-link relative to the admin directory.
+    [[ "$backlink" == /* ]] || backlink="$gitdir/$backlink"
+    backlink="$(canonical_path "${backlink%/.git}")" || return 1
+    [[ "$backlink/.git" == "$path/.git" ]]
 }
 
 # Known limit: trust is anchored on the project directory (CLAUDE_PROJECT_DIR). If that directory
