@@ -118,4 +118,4 @@ afterwards.
 - Remove resolved items from `docs/ROADMAP.md`. Don't add findings, metrics or notes there;
   report them to the user instead.
 - Report the root cause, evidence (numbers/frames), the fix and what remains unverified, then
-  offer to commit via `commit-and-push`.
+  commit locally via `commit-and-push`, then offer to push.

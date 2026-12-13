@@ -87,8 +87,6 @@
   and others.
 
 ## 5. AI Tooling
-- **Commit when green** – ad-hoc work stays uncommitted after a passing review. Commit locally
-  once verified, as `implement-code` does; only pushing needs confirmation.
 - **Respect the owner's work** – don't revert edits the AI didn't make, and ask for the base when
   on a detached HEAD or unrelated branch. Say when IDE warnings can't be checked.
 - **Parallel sessions** – a session switched the shared checkout, so another pushed the wrong

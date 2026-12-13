@@ -38,6 +38,11 @@ description: >-
 
 ## Committing
 
+Commit as soon as the change is verified (it compiles, relevant tests pass, and the Review Gate
+passed if one was run), also for ad-hoc work outside `implement-code`. Don't leave verified work
+uncommitted. Exceptions: the user asked not to commit, the work is unverified or exploratory, or
+the tree contains edits you didn't make (stage only your own files, by path).
+
 Committing is local and easy to undo, so it needs no confirmation (only pushing does). Commit, then
 show the user the staged files and the resulting headline and description. If the user asks for a
 different message, use their version verbatim with `git commit --amend` (only while the commit is
