@@ -87,8 +87,6 @@
   and others.
 
 ## 5. AI Tooling
-- **PR readiness** – before opening a PR, run `./gradlew test`, offer a device check for UI
-  changes, and tidy commits only on request.
 - **Hook tests** – the allowlist in `allow-safe-commands.sh` is tested by hand. Add allow/deny
   test cases and run them in CI.
 - **Skill hygiene** – skills should describe processes, not versions (AGP 9 once slipped into
