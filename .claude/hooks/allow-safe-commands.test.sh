@@ -157,6 +157,8 @@ expect_allow "gh issue list --state=all --limit=20 --label=architecture --search
 expect_allow "gh issue view 12 --json title,body,blockedBy,parent,subIssues"
 expect_allow "gh issue view 12 --json id --jq .id"
 expect_allow "gh project view 1 --owner Tosunyan --format json --jq .id"
+expect_ask "gh issue view 1 --json id --jq env"
+expect_ask "gh project view 1 --owner Tosunyan --format json --jq env.GH_TOKEN"
 expect_allow "gh project item-list 1 --owner Tosunyan --format json --limit 200"
 expect_allow "gh project field-list 1 --owner Tosunyan --format json"
 expect_allow "ls .claude"

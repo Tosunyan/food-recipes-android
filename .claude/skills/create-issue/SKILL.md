@@ -120,6 +120,11 @@ token scope: `gh auth refresh -s project`). The IDs come from the read-only comm
 ```bash
 gh project view 1 --owner Tosunyan --format json --jq .id    # <project-id>
 gh project field-list 1 --owner Tosunyan --format json       # field and option IDs
+```
+
+Then add the issue and set its fields (these change the project):
+
+```bash
 gh project item-add 1 --owner Tosunyan --url <issue-url> --format json --jq .id
 gh project item-edit --id <item-id> --project-id <project-id> \
   --field-id <field-id> --single-select-option-id <option-id>

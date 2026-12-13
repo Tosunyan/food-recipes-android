@@ -19,7 +19,8 @@ candidate against GitHub and git before recommending it.
   candidate, `gh issue view <n> --json body,comments,blockedBy,parent,subIssues`; the WIP branch is
   named in its `## Notes`.
 - Priority and status live in Project 1: `gh project item-list 1 --owner Tosunyan --format json
-  --limit 200`. If that fails (it needs the `project` token scope), say so and order by labels.
+  --limit 200`. If that fails (it needs the `project` token scope), say so and order by labels
+  and type instead; the ordering is then advisory and doesn't affect the coverage checks.
 - `gh pr list --state=open --limit=200 --json number,title,headRefName,isDraft`
 - `gh pr list --state=merged --limit=200 --json number,title,headRefName,mergedAt`
 - `git branch -r`
@@ -50,8 +51,8 @@ is **Unverified**.
   for closing; don't recommend it.
 - **In progress**: an open PR or unmerged WIP branch whose diff covers it. Name it.
 - **Blocked**: an issue in its `blockedBy` is still open.
-- **Deferred**: Status `Icebox`, or the label `backlog-deferred`, `needs-validation` or
-  `api-limitation`. Never suggested unless the user asks.
+- **Deferred**: Status `Icebox`, or the label `backlog-deferred`, `backlog-backend`,
+  `needs-validation` or `api-limitation`. Never suggested unless the user asks.
 - **Unverified**: the evidence is incomplete (a failed or truncated `gh` call, a hit limit, a
   keyword search you couldn't run, a branch whose diff wasn't inspected, or an assumption the item
   rests on). Never classify such an item as Ready; say what is missing.
