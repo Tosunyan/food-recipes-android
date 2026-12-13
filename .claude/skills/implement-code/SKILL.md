@@ -6,8 +6,8 @@ description: >-
 
 # Implement Code
 
-Multi-agent development chain for one task: a roadmap item (`docs/ROADMAP.md`, which may live on
-another branch, e.g. `feature/roadmap`) or a free-form request. The main agent orchestrates; the
+Multi-agent development chain for one task: a roadmap item (`docs/ROADMAP.md`; if it isn't on the
+current branch, read it from `origin/main`) or a free-form request. The main agent orchestrates; the
 work is done by subagents with fresh context.
 
 Runs only when the user asks to implement something. Do one task per run; if the request bundles
@@ -47,6 +47,13 @@ Resolve the task before planning:
   plan checkpoint.
 - Ask the user only when a decision is expensive to reverse or can't be inferred from the code and
   `CLAUDE.md`.
+- At the start, check for finished worktrees to clean up (`manage-worktrees`, section 5).
+- **Bugs**: for a bug visible at runtime, run `investigate-issue` in reproduce-only mode first,
+  on the checkout that contains the bug (the existing worktree of the branch that has it, see
+  `manage-worktrees`, otherwise the current checkout), with no new branch and no tracked
+  edits. Pass its evidence to the planner.
+  For a bug with a unit-testable cause, the plan starts with a failing test that reproduces it.
+  If no device or reproduction is possible, record that as an assumption.
 
 ## 2. Plan
 
@@ -57,7 +64,8 @@ returns:
 - files/modules to change or add, following the module boundaries and conventions in `CLAUDE.md`,
 - ordered implementation steps,
 - risks, alternatives considered and open questions,
-- how it will be verified (compile commands; tests if the change warrants them).
+- how it will be verified: compile commands, the tests to add or update for logic changes (see
+  `CLAUDE.md`, Build & Verify), or why none are needed; for bugs: the reproduction to repeat.
 
 The planner never edits files.
 
@@ -79,24 +87,31 @@ re-run step 3 for substantial changes. Don't start implementing before approval.
 
 ## 5. Implement
 
-- Make sure you are on a suitable branch: never `main`. If the caller requires a specific branch
-  (e.g. `address-pr-feedback` fixing a PR head branch), stay on it and don't create a new one.
-  Otherwise, if the approved plan depends on code that exists only on the current unmerged branch,
-  stay on that branch, or branch off it when the user wants separate work or a separate PR.
-  Otherwise create `feature/<name>`, `refactor/<name>` or
-  `fix/<name>` from the latest `origin/main` as described in `commit-and-push`. Don't carry over
-  unrelated changes from the current branch.
+- Work in a worktree (`manage-worktrees`), never on `main`. If the caller requires a specific
+  branch (e.g. `address-pr-feedback` fixing a PR head branch), use that branch's worktree and
+  don't create a new branch. To continue on an existing unmerged branch so the fix lands in the
+  same PR, use that branch's worktree too. If the approved plan depends on code that exists only
+  on an unmerged branch, branch off it from `origin/<branch>`. Otherwise create `feature/<name>`,
+  `refactor/<name>` or `fix/<name>` from the latest `origin/main`. Don't carry over unrelated
+  changes.
 - Spawn an **implementer** subagent (model tier per **Models**) with the approved plan. It follows
-  `CLAUDE.md` and the relevant project skills (`add-feature-screen`, `add-api-endpoint`), compiles
-  the affected modules, and does not commit.
+  `CLAUDE.md` and the relevant project skills (`add-feature-screen`, `add-api-endpoint`), writes
+  the planned tests, runs and compiles the affected modules, and does not commit.
 - The implementer reports what it did, deviations from the plan with reasons, blockers and open
   questions. Don't let it silently expand scope; extra findings go to the summary instead.
+- For device bugs, after the implementer finishes, repeat the reproduction from `investigate-issue`
+  step 4 on the branch (compare with the baseline), then run only the device and temp-file items
+  of its step 5 (restore device settings, delete recordings and temp files). Don't commit or edit
+  the roadmap yet, and only then start the review gate.
 
 ## 6. Review And Commit
 
-1. Run the **Review Gate** from `.claude/skills/review-code/SKILL.md` on the local changes (two
-   independent reviewers, both must `PASS`, max 3 rounds).
-2. Fixes between rounds are made by an implementer subagent with the findings, not by the reviewers.
+1. Run the **Review Gate** from `.claude/skills/review-code/SKILL.md` on the local changes (the
+   default panel or the one the user named; no blocking findings, max 3 rounds; nits are fixed or
+   waived once the gate passes, without another round). The gate receives the task statement but
+   never the plan's reasoning.
+2. Fixes are made by an implementer subagent with the findings, not by the reviewers; what is
+   fixed between rounds and after the gate follows `review-code`.
 3. If the gate still fails after its rounds, don't commit. Go to step 7 and report the remaining
    findings.
 4. Otherwise commit locally following `commit-and-push` (message format, no AI co-author, no

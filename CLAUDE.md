@@ -152,8 +152,11 @@ it.
 ```
 
 Instrumentation tests (e.g. `./gradlew :core:database:connectedDebugAndroidTest`) need a device.
-There are almost no tests yet; verify changes by compiling the affected modules and, where it
-matters, on a device.
+Unit tests cover mappers, repositories and ViewModels in `core:common`, `core:data`,
+`core:network` and `feature:main`. Logic changes (mappers, repositories, ViewModels, DAOs,
+migrations, bug fixes) come with a test in the same commit, following the Tests conventions
+above; run the affected module (`./gradlew :feature:main:test`). Pure UI, styling, docs and
+config changes need no test: compile them and, where it matters, check on a device.
 
 ## Local Setup & Secrets
 
@@ -165,18 +168,34 @@ matters, on a device.
 - `MEAL_API_URL` / `MEAL_API_KEY` are exposed as `BuildConfig.MealApiUrl` /
   `BuildConfig.MealApiKey` in `core:network`.
 
+## Working Rules
+
+- Uncommitted changes you didn't make belong to the owner. Never revert, overwrite or stage them.
+  Check `git status` and the diff before editing, and ask if your change overlaps.
+- If the base for a change is unclear (a detached HEAD, an existing branch other than `main`, or a
+  current branch unrelated to the task), ask for the base before creating a branch.
+- If IDE diagnostics or inspections can't be checked, say so. Never report "no warnings" unchecked.
+- Every branch of work gets a git worktree under `../food-recipes-android-worktrees/` relative to
+  the main checkout (see `manage-worktrees`). The main checkout stays on `main` (or detached) and
+  is never switched. Verify the branch before every push. Clean up finished worktrees with
+  `manage-worktrees` at the start of a session.
+
 ## AI Tooling
 
 Shared by Claude Code and GitHub Copilot CLI — keep everything in the Claude locations, without
 duplicates:
 
-- Skills: `.claude/skills/<name>/SKILL.md`.
+- Skills: `.claude/skills/<name>/SKILL.md`. They describe processes, not versions, SDK levels or
+  file lists that go stale; point to `CLAUDE.md` or the version catalog instead.
 - Safe commands: `.claude/settings.json` registers a `PreToolUse` hook,
   `.claude/hooks/allow-safe-commands.sh`, that auto-approves an allowlist of single commands:
   `./gradlew` build/test/inspection tasks (no release assembly, `lintFix` or publishing), `git`
-  inspection commands plus `git fetch`, read-only `gh` `view`/`list`/`diff`/`checks`/`status` (no
-  `--web`), `ls` and `pwd`. Options are matched against per-command allowlists. Everything else is
-  prompted. Extend the allowlist there; never allow commits, pushes, or destructive commands.
+  inspection commands plus `git fetch` and `git worktree list`, read-only `gh`
+  `view`/`list`/`diff`/`checks`/`status` (no `--web`), `ls` and `pwd`. Options are matched against
+  per-command allowlists. Relative paths are trusted only in the project or a registered worktree
+  of it. Everything else is prompted. Extend the allowlist there; never allow commits, pushes, or
+  destructive commands. Tests: `bash .claude/hooks/allow-safe-commands.test.sh` (run in CI); add an
+  allow or ask case whenever you change the allowlist.
 - Asking the user: put all the details needed to decide (findings, context, options with
   consequences, a recommendation) **in the question itself**. Never ask a bare question and
   explain afterwards, and don't reduce a decision to terse option labels.

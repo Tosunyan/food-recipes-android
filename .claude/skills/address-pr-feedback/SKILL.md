@@ -25,10 +25,15 @@ headRepositoryOwner,isCrossRepository,maintainerCanModify,baseRefName,state
    them (`gh pr <cmd> <n> -R <owner>/<repo>`) so it can't pick another PR or repo. The
    `headRepository*` fields only identify the push remote in section 7; never use them for API
    calls or `-R`.
-2. Require a clean worktree (`git status --short` empty) before starting; otherwise ask the user
-   how to isolate their changes. Run `git fetch`, then require `git branch --show-current` ==
-   `headRefName` and `git rev-parse HEAD` == `headRefOid`. Otherwise stop and ask (wrong branch,
-   unpushed or behind commits).
+2. Work in the PR head's worktree (`manage-worktrees`: the existing one, or a new one: run
+   `git fetch` first, then `git worktree add -b pr-<n>-<headRefName with "/" replaced by "-">
+   <path> <ref>`, where `<ref>` is `origin/<headRefName>`, or for a fork PR the fork's branch
+   fetched as `FETCH_HEAD`; the unique local name can't clash with another branch) and run every
+   later command from it. In it run `git fetch` again and require `git branch --show-current` ==
+   the local branch (the one just created, or `headRefName` for an existing worktree of the PR
+   branch), `git rev-parse HEAD` == `headRefOid` and an empty `git status --short`. Otherwise
+   stop and ask (wrong branch, unpushed or behind commits, uncommitted changes). Pushes still go
+   to `headRefName` (section 7).
 3. Fork PR (`isCrossRepository`): fixes can be committed locally; pushing is possible only if a
    remote for the fork exists and the user has actual push permission (`maintainerCanModify` is
    only a hint; see section 7 (Push)).
@@ -96,11 +101,11 @@ Wait for the user's approval of the table before changing anything.
 - Small fixes (up to ~3 files, ~30 lines): edit directly following `CLAUDE.md` and compile the
   affected modules (docs-only: check line length).
 - Larger fixes: use `implement-code` with the approved items as the task. Tell it to stay on the
-  PR head branch (no new branch), not to push and to skip its PR offer: section 7 here owns the one
-  push confirmation. If it succeeds, skip sections 5 and 6 (it already reviewed and committed), but
-  re-verify the branch and commit (`git branch --show-current`,
-  `git log --oneline <headRefOid>..HEAD`) before section 7. If its review gate fails, stop and
-  report; don't commit.
+  PR head branch's worktree (no new branch), not to push and to skip its PR offer: section 7 here
+  owns the one push confirmation. If it succeeds, skip sections 5 and 6 (it already reviewed and
+  committed), but re-verify, from the worktree, the branch and commit
+  (`git branch --show-current`, `git log --oneline <headRefOid>..HEAD`) before section 7.
+  If its review gate fails, stop and report; don't commit.
 
 ## 5. Review
 
@@ -150,6 +155,14 @@ If every finding was skipped (nothing to commit), skip sections 6 and 7 and go t
   ```
 
 - Delete the body files afterwards; `git status` must not show them.
+- **CodeRabbit re-review quota**: the free OSS quota allows very few reviews, so don't spend it on
+  iterative updates. When the repository owner opened the PR and CodeRabbit's latest review is
+  `CHANGES_REQUESTED`, address the findings, then (after the fix is pushed and the replies/resolves
+  above) post a general comment `@coderabbitai resolve` instead of requesting another review.
+  CodeRabbit then approves the PR and it can be merged. Ask for confirmation first, like any other
+  comment, and verify afterwards that the review state changed
+  (`gh pr view <n> -R <owner>/<repo> --json reviewDecision`). Use
+  `gh pr comment <n> -R <owner>/<repo> --body '@coderabbitai resolve'`.
 
 ## 9. Summarize
 

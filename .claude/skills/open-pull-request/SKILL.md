@@ -14,6 +14,13 @@ description: >-
   skill, which requires the user's confirmation.
 - No open PR exists for the branch yet. If one exists, offer to update its title/description
   instead.
+- Run `./gradlew test` from the branch's worktree and report the result. Don't open the PR if it
+  fails, unless the user waives it.
+- For UI changes (composables or UI resources such as drawables, layouts, on-screen strings and
+  themes under `feature/**` or `core:ui`), offer a device check using the
+  device steps from `investigate-issue`. If declined, add "not verified on device" to the PR
+  description.
+- Don't squash, reorder or tidy commits unless the user asks. PRs are squash-merged anyway.
 
 ## Base Branch
 
@@ -49,6 +56,8 @@ Keep it short; an automated summary (CodeRabbit) is added to the PR separately.
 - Bullets list notable changes, typically one per commit, phrased like commit headlines.
 - Mention anything reviewers must know: manual setup, new `local.properties` keys, migrations,
   follow-ups.
+- Add "not verified on device" when the user declined the device check (mandatory); the test
+  result is optional.
 - Link related issues (`Closes #<n>`) when applicable.
 - No AI attribution or "Generated with" footers.
 

@@ -1,0 +1,27 @@
+name: Hook Tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  hook-tests:
+    name: Test allow-safe-commands hook
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Test allow-safe-commands hook
+        run: bash .claude/hooks/allow-safe-commands.test.sh

@@ -15,11 +15,114 @@ input="$(cat)"
 cmd="$(jq -r '.tool_input.command // empty' <<< "$input" 2>/dev/null)" || exit 0
 [[ -n "$cmd" ]] || exit 0
 
-# Relative paths are only trusted inside the checkout, and the working directory can move with an
-# approved "cd".
-cwd="$(jq -r '.cwd // empty' <<< "$input" 2>/dev/null)" || exit 0
+# Relative paths are only trusted inside the checkout or a registered worktree of it, and the
+# working directory can move with an approved "cd". Paths are canonicalized first, so symlinks and
+# prefix look-alikes ("<project>-evil") are not trusted. Any failure means no decision.
+# Command substitution strips trailing newlines, so every path is read with a sentinel "x" that is
+# removed afterwards, and paths containing control characters are never trusted.
+cwd="$(jq -j '.cwd // empty' <<< "$input" 2>/dev/null; printf x)" || exit 0
+cwd="${cwd%x}"
 project="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
-[[ -n "$cwd" && ( "$cwd" == "$project" || "$cwd" == "$project"/* ) ]] || exit 0
+[[ -n "$cwd" && ! "$cwd" =~ [[:cntrl:]] ]] || exit 0
+
+# Prints the canonical absolute path of directory $1 without losing trailing newlines. Fails when
+# the directory doesn't exist or the path contains control characters.
+canonical_path() {
+    local out
+    out="$(cd "$1" 2>/dev/null || exit 1; pwd -P; printf x)" || return 1
+    out="${out%x}"
+    out="${out%$'\n'}"
+    [[ -n "$out" && ! "$out" =~ [[:cntrl:]] ]] || return 1
+    printf '%s' "$out"
+}
+
+cwd="$(canonical_path "$cwd")" || exit 0
+project="$(canonical_path "$project")" || exit 0
+
+# Succeeds when the first path equals the second or lies below it.
+is_within() {
+    [[ "$1" == "$2" || "$1" == "$2"/* ]]
+}
+
+# Prints the canonical absolute path of the common git directory of the checkout at $1.
+common_dir() {
+    local dir
+    dir="$(git -C "$1" rev-parse --git-common-dir 2>/dev/null)" || return 1
+    [[ "$dir" == /* ]] || dir="$1/$dir"
+    canonical_path "$dir"
+}
+
+# Succeeds when $1 is a live checkout of this repository: its path is canonical (not replaced by a
+# symlink), it has its own ".git", is the top level of its checkout and shares the common git
+# directory with the project. A stale registration whose directory was deleted and recreated, or
+# replaced by a link to an unrelated directory, fails these checks.
+is_checkout_of_project() {
+    local path="$1" canonical toplevel
+    canonical="$(canonical_path "$path")" || return 1
+    [[ "$canonical" == "$path" && -e "$path/.git" ]] || return 1
+    toplevel="$(git -C "$path" rev-parse --show-toplevel 2>/dev/null)" || return 1
+    toplevel="$(canonical_path "$toplevel")" || return 1
+    [[ "$toplevel" == "$path" ]] || return 1
+    [[ -n "$project_common_dir" && "$(common_dir "$path")" == "$project_common_dir" ]] || return 1
+    # A linked worktree's git directory lives under "<common-dir>/worktrees/". A directory that was
+    # recreated with "git init --separate-git-dir=<main>/.git" shares the main one instead.
+    local gitdir
+    gitdir="$(git -C "$path" rev-parse --git-dir 2>/dev/null)" || return 1
+    [[ "$gitdir" == /* ]] || gitdir="$path/$gitdir"
+    gitdir="$(canonical_path "$gitdir")" || return 1
+    if [[ "$path" == "$main_worktree" ]]; then
+        [[ "$gitdir" == "$project_common_dir" ]]
+        return
+    fi
+    [[ "$gitdir" == "$project_common_dir"/worktrees/* ]] || return 1
+    # The admin directory must point back at this checkout's own ".git". A copy of another
+    # worktree's ".git" file in a recreated directory points at that worktree's admin directory.
+    local backlink
+    backlink="$(cat "$gitdir/gitdir" 2>/dev/null; printf x)" || return 1
+    backlink="${backlink%x}"
+    backlink="${backlink%$'\n'}"
+    [[ "$backlink" == */.git ]] || return 1
+    # Git may store the back-link relative to the admin directory.
+    [[ "$backlink" == /* ]] || backlink="$gitdir/$backlink"
+    backlink="$(canonical_path "${backlink%/.git}")" || return 1
+    [[ "$backlink/.git" == "$path/.git" ]]
+}
+
+# Known limit: trust is anchored on the project directory (CLAUDE_PROJECT_DIR). If that directory
+# itself is deleted and replaced with an unrelated repository or a symlink to one, the hook can't
+# detect it; that takes filesystem changes, which are still prompted.
+# The project directory gets the same validation as every other checkout, so a session rooted in a
+# worktree that was deleted and recreated, or replaced by a link, trusts nothing. Worktrees are
+# listed through the project's own repository, which makes the check symmetric: from the main
+# checkout or from any worktree, the project and its registered siblings are trusted only when each
+# is a live checkout, and the working directory must lie within one of them. Fails closed.
+is_trusted_dir() {
+    project_common_dir="$(common_dir "$project")" || return 1
+    # The first listed worktree is the main checkout.
+    main_worktree=""
+    IFS= read -r -d '' main_worktree < <(git -C "$project" worktree list --porcelain -z 2>/dev/null)
+    main_worktree="${main_worktree#worktree }"
+    is_checkout_of_project "$project" || return 1
+    local field path="" prunable=false project_listed=false cwd_trusted=false
+    # NUL-separated output keeps paths containing newlines from forging extra records. An empty
+    # field ends a record.
+    while IFS= read -r -d '' field; do
+        case "$field" in
+            "worktree "*) path="${field#worktree }" ;;
+            prunable*) prunable=true ;;
+            "")
+                if [[ -n "$path" && "$prunable" == false ]] && is_checkout_of_project "$path"; then
+                    [[ "$path" == "$project" ]] && project_listed=true
+                    is_within "$cwd" "$path" && cwd_trusted=true
+                fi
+                path="" prunable=false
+                ;;
+        esac
+    done < <(git -C "$project" worktree list --porcelain -z 2>/dev/null)
+    [[ "$project_listed" == true && "$cwd_trusted" == true ]]
+}
+
+is_trusted_dir || exit 0
 
 # Reject chaining, pipes, redirection, substitution, expansion, quoting, globs, comments and
 # multi-line commands. Quotes would hide options from the checks below, and globs could expand to
@@ -138,6 +241,11 @@ is_safe_git() {
         remote)
             [[ $# -eq 0 || "$*" == "-v" ]]
             ;;
+        worktree)
+            [[ "$1" == "list" ]] || return 1
+            shift
+            options_match '--porcelain|-v|--verbose' "$@" && positionals_match '' "$@"
+            ;;
         *)
             return 1
             ;;
@@ -153,7 +261,7 @@ is_safe_gh() {
             # Exclude --web, which opens a browser.
             options_match '-R|--repo=[^ ]+|-c|--comments|--json|--limit=[0-9]+|-L|--state=[a-z]+'\
 '|-s|--patch|--name-only|--log|--log-failed|--color=[a-z]+|--branch=[^ ]+|-b|--author=[^ ]+|-A'\
-'|--label=[^ ]+|-l' "$@"
+'|--label=[^ ]+|-l|--head|-H|--search|-S' "$@"
             ;;
         *)
             return 1
