@@ -13,6 +13,8 @@ description: >-
 - Naming: `feature/<short-kebab-name>`, `refactor/<name>` or `fix/<name>`.
 - Create new branches from the latest `origin/main`, without tracking it:
   `git fetch origin && git switch --no-track -c <branch> origin/main`.
+- If the base is unclear (a detached HEAD, the work isn't on `main`, or the current branch is
+  unrelated to the task), ask which base to use before creating a branch.
 - Exception: if the work builds on code that exists only on an unmerged feature branch, branch
   from that branch instead: `git fetch origin && git switch --no-track -c <branch>
   origin/<feature-branch>`. The parent branch must be pushed and up to date on the remote first
@@ -21,8 +23,8 @@ description: >-
 
 ## Before Committing
 
-1. Review `git status --short` and `git --no-pager diff`; stage only files related to the task — no
-   unrelated changes, build outputs, or IDE files.
+1. Review `git status --short` and `git --no-pager diff`; stage only files related to the task, by
+   path (never `git add -A`) — no unrelated changes, build outputs, or IDE files.
 2. Never stage `local.properties`, `prod.properties`, keystore passwords, or any other secrets.
 3. Make sure the affected modules compile (e.g. `./gradlew :feature:main:compileDebugKotlin`).
 

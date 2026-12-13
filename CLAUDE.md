@@ -168,6 +168,14 @@ config changes need no test: compile them and, where it matters, check on a devi
 - `MEAL_API_URL` / `MEAL_API_KEY` are exposed as `BuildConfig.MealApiUrl` /
   `BuildConfig.MealApiKey` in `core:network`.
 
+## Working Rules
+
+- Uncommitted changes you didn't make belong to the owner. Never revert, overwrite or stage them.
+  Check `git status` and the diff before editing, and ask if your change overlaps.
+- If the base for a change is unclear (a detached HEAD, an existing branch other than `main`, or a
+  current branch unrelated to the task), ask for the base before creating a branch.
+- If IDE diagnostics or inspections can't be checked, say so. Never report "no warnings" unchecked.
+
 ## AI Tooling
 
 Shared by Claude Code and GitHub Copilot CLI — keep everything in the Claude locations, without
