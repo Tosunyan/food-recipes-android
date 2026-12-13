@@ -63,4 +63,8 @@ Planned work, known bugs and the backlog are tracked in
 [GitHub Issues](https://github.com/Tosunyan/food-recipes-android/issues) and on the
 [project board](https://github.com/users/Tosunyan/projects/1).
 
+## Versioning
+Version scheme, release phases and GitHub releases are described in
+[docs/VERSIONING.md](docs/VERSIONING.md).
+
 [props]: https://docs.google.com/spreadsheets/d/1MuSYiBYV134sgj6BprrIJxMGM5QlVHRFwMjyO-bLQik/edit

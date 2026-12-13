@@ -10,12 +10,16 @@ description: >-
 ## Branches
 
 - Never commit directly to `main`.
-- Naming: `feature/<short-kebab-name>`, `refactor/<name>` or `fix/<name>`.
+- Naming: `feature/<short-kebab-name>`, `refactor/<name>`, `fix/<name>`, `hotfix/<name>` from
+  `origin/production` (see below), or `merge/production-into-main` from `origin/main`, the
+  back-merge branch (see `docs/VERSIONING.md`).
 - Create a worktree for every branch of work with `manage-worktrees`: from the latest
   `origin/main`, or from `origin/<feature-branch>` when the work builds on code that exists only on
-  an unmerged feature branch. Never switch branches in the main checkout. The parent branch must be
-  pushed and up to date on the remote first (push it with the usual confirmation if it was never
-  pushed or has unpushed commits). Open the PR against that branch (see `open-pull-request`).
+  an unmerged feature branch. A hotfix branch (`hotfix/...`) is created from `origin/production`
+  instead (see `docs/VERSIONING.md`). Never switch branches in the main checkout. The parent
+  branch must be pushed and up to date on the remote first (push it with the usual confirmation if
+  it was never pushed or has unpushed commits). Open the PR against that branch (see
+  `open-pull-request`).
 - If the base is unclear (a detached HEAD, the work isn't on `main`, or the current branch is
   unrelated to the task), ask which base to use before creating a branch.
 
@@ -60,10 +64,15 @@ git commit -m "Add ingredient filter to search" \
   only yours. If the branch is behind its upstream (`git --no-pager status -sb`)
   or `origin/main` has moved on (`git --no-pager log --oneline HEAD..origin/main`), tell the user
   and propose a rebase or merge instead of pushing blindly. If the branch was created from a
-  feature branch, use `origin/<feature-branch>` instead of `origin/main` here and below.
+  feature branch, use `origin/<feature-branch>` instead of `origin/main` here and below. A hotfix
+  branch (`hotfix/...`) targets `production`: use `origin/production` instead of `origin/main`
+  here and below. `merge/production-into-main` is the one branch that must never be rebased: a
+  rebase would flatten the `origin/production` merge commit it carries. When `origin/main` has
+  moved on, tell the user to run `git merge origin/main` on it again instead.
 - **Always ask the user for explicit confirmation before `git push`**, showing the branch name and
   the commits to be pushed: `git --no-pager log --oneline @{u}..HEAD` when the branch has an
-  upstream, otherwise `git --no-pager log --oneline origin/main..HEAD`.
+  upstream, otherwise `git --no-pager log --oneline origin/main..HEAD` (`origin/production..HEAD`
+  for a hotfix branch).
 - First push of a branch: resolve the name with `git branch --show-current`, make sure it is not
   `main` and is valid (`git check-ref-format --branch`), confirm that exact name, then run
   `git push -u origin -- "$branch"`.

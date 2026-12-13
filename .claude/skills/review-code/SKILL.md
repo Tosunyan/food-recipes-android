@@ -75,9 +75,10 @@ Read the full surrounding code of changed files — don't judge from diff hunks 
   `Refs #<n>` for partial work). An unsolved task or out-of-scope change is blocking.
 
 **Project rules**: `CLAUDE.md` is the checklist. Check the diff against its module map,
-dependency direction and Conventions (screens, ViewModels, repositories, Room and migrations,
-DAOs, constants, declaration order, function bodies, trailing commas, logging, tests). Don't
-apply rules from memory; if this skill and `CLAUDE.md` differ, `CLAUDE.md` wins.
+dependency direction and Conventions (screens, ViewModels, repositories, Room and migrations and
+their version bump, DAOs, constants, declaration order, function bodies, trailing commas,
+logging, tests). Don't apply rules from memory; if this skill and `CLAUDE.md` differ, `CLAUDE.md`
+wins.
 
 **Correctness**: logic bugs, edge cases, null handling, wrong Dto/Entity/Model mapping;
 coroutines don't block Main and run in lifecycle-bound scopes; no mutable state exposed
@@ -111,7 +112,8 @@ Label every finding `[blocking]` or `[nit]`.
 - **Blocking**: a bug; failed or missing verification (compile, tests); the task isn't solved or
   the change is out of scope; an architecture or module-boundary violation; a security issue; a
   `CLAUDE.md` rule whose violation changes behavior or breaks tooling, e.g. build configuration,
-  Room migrations or schema export, committed secrets, dependencies outside the version catalog.
+  Room migrations or schema export, a missing app version bump for a Room migration (per
+  `docs/VERSIONING.md`), committed secrets, dependencies outside the version catalog.
 - **Nit**: everything else, including pure style, naming, formatting, ordering and comment
   violations, even of explicit `CLAUDE.md` rules (trailing commas, declaration order, block
   bodies, constant naming).

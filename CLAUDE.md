@@ -67,7 +67,8 @@ it.
 - **Room**: bump the database `version` when changing entities, commit the exported schema
   (`core/database/schemas`) and add a `Migration` with a test; the destructive fallback only covers
   versions without one. Create migrations with the `Migration(from, to) { db -> … }` factory
-  function, not an `object : Migration(…)` subclass, and name them `Migration1To2`.
+  function, not an `object : Migration(…)` subclass, and name them `Migration1To2`. A migration
+  also bumps the app version (see `docs/VERSIONING.md`).
 - **DAOs**: order functions by effect: writes (`@Insert`, `@Upsert`, `@Update`, `@Delete`,
   `DELETE`/`UPDATE` `@Query`s, then `@Transaction` methods composing them), one-shot `suspend`
   reads, then observing reads (`Flow`, named `observe…`).
@@ -157,6 +158,11 @@ Unit tests cover mappers, repositories and ViewModels in `core:common`, `core:da
 migrations, bug fixes) come with a test in the same commit, following the Tests conventions
 above; run the affected module (`./gradlew :feature:main:test`). Pure UI, styling, docs and
 config changes need no test: compile them and, where it matters, check on a device.
+
+## Versioning & Releases
+
+Version bumps (features, Room migrations), release phases (snapshot → alpha → beta → RC →
+production) and GitHub releases follow `docs/VERSIONING.md`.
 
 ## Local Setup & Secrets
 

@@ -23,7 +23,8 @@ another session's checkout.
 - `git fetch origin`.
 - **New branch**: `git worktree add --no-track -b <branch> <path> origin/main`. Use
   `origin/<parent>` instead when the work builds on an unmerged feature branch (see
-  `commit-and-push`).
+  `commit-and-push`). A hotfix branch (`hotfix/...`) is created from `origin/production` instead
+  (see `docs/VERSIONING.md`).
 - **Existing branch** (a PR head, a WIP branch): reuse its worktree if `git worktree list` shows
   one, otherwise `git worktree add <path> <branch>`. For a branch that exists only on a remote,
   git creates a tracking branch, which is what you want for a PR head.
@@ -63,10 +64,11 @@ nothing. Any uncertainty means **keep and report**; never guess.
    - **merged or closed** PR: eligible only if `git merge-base --is-ancestor <tip> <headRefOid>`
      succeeds. This is squash-aware, because `headRefOid` is the last commit of the PR branch. A
      closed-unmerged PR with later local commits fails the check;
-   - **no PR**: keep. If the tip is reachable from `origin/main`
-     (`git merge-base --is-ancestor <tip> origin/main`), the branch has no work of its own yet
-     and may be a fresh worktree of another session: list it as "no work yet, may be in use by
-     another session" and recommend keeping it. Remove it only if the owner explicitly says so;
+   - **no PR**: keep. If the tip is reachable from its base (`git merge-base --is-ancestor <tip>
+     <base>`, with `<base>` being `origin/production` for `hotfix/...`, otherwise `origin/main`),
+     the branch has no work of its own yet and may be a fresh worktree of another session: list it
+     as "no work yet, may be in use by another session" and recommend keeping it. Remove it only
+     if the owner explicitly says so;
    - anything else (no upstream information, a failed command): keep.
 5. Ask the owner, with all details **in the question** (see `CLAUDE.md`, "Asking the user"): the
    candidates (path, branch, PR number and state, why eligible, "clean, nothing unpushed"), the
