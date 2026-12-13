@@ -30,7 +30,7 @@ description: >-
 
 - **Headline**: one short, direct sentence in present tense, imperative, capitalized, no trailing
   period, no type prefix. Examples from history: `Filter duplicate regions from API`,
-  `Extract :feature:main module from core/ui`, `Upgrade compile & target SDK to 36`.
+  `Extract :feature:main module from core/ui`, `Introduce new APIs for IO operations`.
 - **Description** (optional): one paragraph of 1–2 sentences with extra context — no more.
 - **Never** add AI co-author trailers (e.g. `Co-authored-by: Copilot`, `Co-Authored-By: Claude`) or
   "Generated with" footers.

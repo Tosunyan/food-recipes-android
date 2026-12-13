@@ -86,11 +86,7 @@
   setup (bundled SQLite driver), Coil 3, Ktor only (drop Retrofit), Koin without Android-only APIs
   and others.
 
-## 5. AI Tooling
-- **Skill hygiene** – skills should describe processes, not versions (AGP 9 once slipped into
-  `upgrade-dependencies`). Fix stale references (`feature/roadmap` in `implement-code`).
-
-## 6. Backlog
+## 5. Backlog
 **Deferred** (needs work in another repository, so more hassle)
 - **SnackBar component**
 - **Saved-meal notification** – `depends-on: SnackBar component`. WIP: `feature/notificaiton`
@@ -159,14 +155,14 @@
 - Spoonacular API (more features) – check rate limits and pricing
 - Basil design reference (Material study)
 
-## 7. Due to Validation
+## 6. Due to Validation
 - Make ingredient values bold
 - Show the bottom navigation on all screens – needs restructuring, since details/meals screens sit
   outside the tab navigator
 - Badges on the app (new recipes, etc.)
 - Text copy for *Cooking Process* and *Ingredients*
 
-## 8. API Limitations
+## 7. API Limitations
 - "Cooking type" label (oven, microwave, etc.)
 - "How To" and "Tips" sections (e.g. *Blini Pancakes*)
 - Referral system, bonus 10 recipes – `depends-on: Custom API` (also listed in the backlog)

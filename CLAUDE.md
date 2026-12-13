@@ -185,7 +185,8 @@ config changes need no test: compile them and, where it matters, check on a devi
 Shared by Claude Code and GitHub Copilot CLI — keep everything in the Claude locations, without
 duplicates:
 
-- Skills: `.claude/skills/<name>/SKILL.md`.
+- Skills: `.claude/skills/<name>/SKILL.md`. They describe processes, not versions, SDK levels or
+  file lists that go stale; point to `CLAUDE.md` or the version catalog instead.
 - Safe commands: `.claude/settings.json` registers a `PreToolUse` hook,
   `.claude/hooks/allow-safe-commands.sh`, that auto-approves an allowlist of single commands:
   `./gradlew` build/test/inspection tasks (no release assembly, `lintFix` or publishing), `git`

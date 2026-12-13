@@ -68,7 +68,7 @@ Add a method to the fitting repository, or create a new one implementing `Dispat
 
 - Wrap calls in `withIOResultOrNull { ... }` / `withIOResultOrDefault(default) { ... }`, so failures
   don't crash.
-- Combine with local data when needed (see `getMealsWithSavedStatus` in `RepositoryUtils.kt`).
+- Combine with local data when needed (see `observeSavedMealIds` in `DefaultSavedMealsRepository`).
 - Register new repositories with `singleOf(::XRepository)` in `RepositoryModule`.
 
 ## 7. Verify

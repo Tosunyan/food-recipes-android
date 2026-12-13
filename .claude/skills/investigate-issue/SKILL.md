@@ -39,7 +39,7 @@ afterwards.
 - Write down the **success condition** and how it will be measured before touching code (e.g.
   "category cells don't resize after load", "janky frames < 1%").
 - Read the relevant code, but treat roadmap notes and your own reading as hypotheses: they can be
-  wrong (e.g. a suggested 1:1 ratio for images that are actually 320x200).
+  wrong (e.g. a suggested 1:1 ratio for images that are not square).
 
 ## 2. Reproduce On The Device
 

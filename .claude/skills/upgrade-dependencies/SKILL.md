@@ -42,7 +42,8 @@ description: >-
 
 ## Acceptance Criteria
 
-- `./gradlew app:assembleDebug test lint` succeeds (the same checks as CI).
+- `./gradlew app:assembleDebug test` succeeds (what CI runs: tests on pull requests, the build on
+  deploy pushes) and so does `lint`.
 - Only the catalog, build scripts, docs and code required by the upgrade changed; no secrets staged.
 - The summary lists upgraded versions (old → new), held-back dependencies with reasons, and
   migrations performed.

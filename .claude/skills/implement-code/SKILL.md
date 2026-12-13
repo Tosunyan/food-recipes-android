@@ -6,8 +6,8 @@ description: >-
 
 # Implement Code
 
-Multi-agent development chain for one task: a roadmap item (`docs/ROADMAP.md`, which may live on
-another branch, e.g. `feature/roadmap`) or a free-form request. The main agent orchestrates; the
+Multi-agent development chain for one task: a roadmap item (`docs/ROADMAP.md`; if it isn't on the
+current branch, read it from `origin/main`) or a free-form request. The main agent orchestrates; the
 work is done by subagents with fresh context.
 
 Runs only when the user asks to implement something. Do one task per run; if the request bundles
