@@ -189,9 +189,12 @@ duplicates:
 - Safe commands: `.claude/settings.json` registers a `PreToolUse` hook,
   `.claude/hooks/allow-safe-commands.sh`, that auto-approves an allowlist of single commands:
   `./gradlew` build/test/inspection tasks (no release assembly, `lintFix` or publishing), `git`
-  inspection commands plus `git fetch`, read-only `gh` `view`/`list`/`diff`/`checks`/`status` (no
-  `--web`), `ls` and `pwd`. Options are matched against per-command allowlists. Everything else is
-  prompted. Extend the allowlist there; never allow commits, pushes, or destructive commands.
+  inspection commands plus `git fetch` and `git worktree list`, read-only `gh`
+  `view`/`list`/`diff`/`checks`/`status` (no `--web`), `ls` and `pwd`. Options are matched against
+  per-command allowlists. Relative paths are trusted only in the project or a registered worktree
+  of it. Everything else is prompted. Extend the allowlist there; never allow commits, pushes, or
+  destructive commands. Tests: `bash .claude/hooks/allow-safe-commands.test.sh` (run in CI); add an
+  allow or ask case whenever you change the allowlist.
 - Asking the user: put all the details needed to decide (findings, context, options with
   consequences, a recommendation) **in the question itself**. Never ask a bare question and
   explain afterwards, and don't reduce a decision to terse option labels.

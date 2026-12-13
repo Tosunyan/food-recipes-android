@@ -87,8 +87,6 @@
   and others.
 
 ## 5. AI Tooling
-- **Hook tests** – the allowlist in `allow-safe-commands.sh` is tested by hand. Add allow/deny
-  test cases and run them in CI.
 - **Skill hygiene** – skills should describe processes, not versions (AGP 9 once slipped into
   `upgrade-dependencies`). Fix stale references (`feature/roadmap` in `implement-code`).
 
