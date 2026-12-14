@@ -252,16 +252,37 @@ is_safe_git() {
     esac
 }
 
+# Succeeds when every --jq/-q expression is a plain field path. A jq program can read the
+# environment (env, $ENV) and print secrets such as GH_TOKEN.
+jq_paths_only() {
+    local prev=""
+    local arg
+    for arg in "$@"; do
+        if [[ "$prev" == "--jq" || "$prev" == "-q" ]]; then
+            [[ "$arg" =~ ^\.[A-Za-z0-9_.]*$ ]] || return 1
+        fi
+        prev="$arg"
+    done
+    return 0
+}
+
 is_safe_gh() {
     case "$1 $2" in
         "pr view" | "pr diff" | "pr list" | "pr checks" | "pr status" | "issue view" \
             | "issue list" \
             | "run view" | "run list" | "repo view")
             shift 2
+            jq_paths_only "$@" || return 1
             # Exclude --web, which opens a browser.
-            options_match '-R|--repo=[^ ]+|-c|--comments|--json|--limit=[0-9]+|-L|--state=[a-z]+'\
+            options_match '-R|--repo=[^ ]+|-c|--comments|--json|--jq|-q|--limit=[0-9]+|-L'\
+'|--state=[a-z]+'\
 '|-s|--patch|--name-only|--log|--log-failed|--color=[a-z]+|--branch=[^ ]+|-b|--author=[^ ]+|-A'\
 '|--label=[^ ]+|-l|--head|-H|--search|-S' "$@"
+            ;;
+        "project view" | "project list" | "project item-list" | "project field-list")
+            shift 2
+            jq_paths_only "$@" || return 1
+            options_match '--owner(=[^ ]+)?|--format(=json)?|--limit(=[0-9]+)?|--jq|-q' "$@"
             ;;
         *)
             return 1

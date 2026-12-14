@@ -28,7 +28,8 @@ Keep it scannable; no filler.
 6. **Deviations from the plan** — what differs and why.
 7. **Blockers** — anything that stopped or limited the work, with the cause.
 8. **Open questions** — decisions the user must make, each with a recommended option.
-9. **Follow-ups** — related work noticed but deliberately left out (e.g. roadmap items it unblocks).
+9. **Follow-ups** — related work noticed but deliberately left out (e.g. the issues it unblocks,
+   `#<n>`).
 
 Omit empty sections except Task, Commits and Verification. Say plainly if something failed or was
 skipped; never present partial work as complete.

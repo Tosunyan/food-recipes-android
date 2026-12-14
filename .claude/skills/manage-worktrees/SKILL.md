@@ -75,9 +75,10 @@ nothing. Any uncertainty means **keep and report**; never guess.
 6. On confirmation, **re-check immediately before removing**: fetch again, and require the branch
    tip to be unchanged and the worktree still clean (including ignored files), with the PR lookup
    (limit and repository match) and eligibility unchanged. If anything changed, abort and
-   report. Then run `git worktree remove <path>` (never `--force`) and `git branch -d <branch>`.
-   PRs are squash-merged, so `-d` can refuse a merged branch; only for a branch that passed the
-   containment check, `git branch -D <branch>` is the fallback (mention it in the question).
+   report. Then run `git worktree remove <path>` (never `--force`) and `git branch -D <branch>`.
+   PRs are squash-merged, so `-d` refuses such a branch (its commits aren't on `main`). `-D` is
+   safe here because every candidate passed the containment check; list it among the commands in
+   the question.
    Never remove the worktree you are working in.
 
 ## 6. Reviewing A Ready Branch

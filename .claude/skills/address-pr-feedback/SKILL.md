@@ -112,8 +112,9 @@ wrong. Don't apply suggested diffs blindly; review them like any other change.
 4. **Reconcile**: check that every gathered source ID is in a report, with no silent omissions
    (validate missing ones again), and merge duplicates across partitions, keeping all their
    source IDs.
-5. Present a table: `# | source IDs | author | file:line | finding | verdict | reason`, including
-   non-actionable and resolved items. Verdicts:
+5. Show a table in a regular message (see "Asking the user" in `CLAUDE.md`):
+   `# | source IDs | author | file:line | finding | verdict | reason`, including non-actionable
+   and resolved items. Verdicts:
    - **Fix**: valid and in scope.
    - **Skip**: wrong, already fixed, resolved, non-actionable, duplicate or out of scope; say why.
    - **Needs decision**: a trade-off or question for the user.
