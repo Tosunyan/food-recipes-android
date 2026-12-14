@@ -17,6 +17,10 @@ optional features only.
 
 ## Rules
 
+- Follow the **Model Policy** in `CLAUDE.md`: gathering, mapping, decisions and the duplicate
+  cross-check run on a qualifying model. Do them yourself only if you know your model qualifies;
+  otherwise delegate them to a subagent on a qualifying model, bound by the same read-only rules. If
+  none is available, stop and ask.
 - Use official sources and stable releases only, as in the `migrate-android-sdk` Rules: the
   `developer.android.com` feature pages and overviews of each API level, and the release notes of
   Compose, Material 3, Activity, Window, Navigation and the navigation library named in the

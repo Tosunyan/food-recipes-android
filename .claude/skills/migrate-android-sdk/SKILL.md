@@ -17,6 +17,9 @@ the requested preview level.
 
 ## Rules
 
+- Follow the **Model Policy** in `CLAUDE.md`: gathering, triage, decisions and implementation run on
+  a qualifying model. Do them yourself only if you know your model qualifies; otherwise delegate
+  them to a subagent on a qualifying model. If none is available, stop and ask.
 - Use official sources only: the `developer.android.com` behavior-changes pages (for all apps and
   for apps targeting the level), the API overview, and the platform-related release notes of
   AndroidX, Compose, AGP and Kotlin.

@@ -199,3 +199,21 @@ duplicates:
 - Asking the user: put all the details needed to decide (findings, context, options with
   consequences, a recommendation) **in the question itself**. Never ask a bare question and
   explain afterwards, and don't reduce a decision to terse option labels.
+
+### Model Policy
+
+This policy applies only to the skills that reference it; it adds no requirement for other
+ad-hoc tasks.
+
+- **Qualifying model**: the current Claude Opus or Fable model, or a comparable frontier model.
+  For example, Gemini 4 Argon qualifies and Sol 6.0 is mid-tier. These examples don't classify
+  any other model.
+- **Frontier work**: substantive analysis, decisions, code review, implementation and fixes
+  (blocking findings and nits alike) run on a qualifying model.
+- **Coordinator**: the main agent does frontier work itself only if it knows that its own model
+  qualifies. If its model is unknown or doesn't qualify, it delegates the work to a subagent on
+  a qualifying model.
+- **No silent downgrade**: if no qualifying model, or a panel member named by default or by the
+  user, is available, stop and ask the user. Continue with another model only if the user
+  explicitly changes the requirement.
+- A nonqualifying model may review only when the user explicitly names it.

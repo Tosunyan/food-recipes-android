@@ -19,10 +19,11 @@ This skill has two parts:
 Runs when the user asks for a review or when another skill (e.g. `implement-code`) invokes it; not
 automatically after ad-hoc changes or before commits.
 
-1. **Choose the panel.** Default: two reviewers, the most capable available Claude (Anthropic)
-   model and the most capable available GPT (OpenAI) model. A panel the user names (any size, any
-   models, e.g. 2 Opus + 1 GPT) replaces the default. If a model isn't available, tell the user
-   which one was substituted.
+1. **Choose the panel** per the **Model Policy** in `CLAUDE.md`. Default: two independent
+   reviewers on qualifying models, preferably Opus and Gemini 4 Argon. Ask the user before
+   replacing a default model, even with another qualifying one. A panel the user names (any size,
+   any models, e.g. 2 Opus + 1 Gemini) replaces the default and is kept exactly as named; never
+   replace a member silently. If a panel member isn't available, stop and ask.
 2. **Spawn the panel in parallel** as separate subagents with fresh context. Every reviewer gets
    the same prompt:
    - the review target (local changes or PR number);
@@ -39,6 +40,7 @@ automatically after ad-hoc changes or before commits.
 6. **Iterate** (local changes only). Fix findings only when another skill (e.g. `implement-code`)
    invoked the gate or the user asked for fixes; for a plain review request, report the consolidated
    findings and ask before changing any code.
+   - Blocking and nit fixes are frontier work under the **Model Policy** in `CLAUDE.md`.
    - Fix all **blocking** findings, then run a **new** panel on the updated changes.
      Tell them which findings the user waived, so they aren't re-raised.
    - Once the gate passes, the implementer fixes each nit, or the user waives it with a one-line

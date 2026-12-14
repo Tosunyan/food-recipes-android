@@ -19,9 +19,9 @@ replace or reverse a `CLAUDE.md` rule) or **unclear**. For unclear points follow
 
 ## 2. Validate
 
-Spawn one independent frontier-level subagent per point, in parallel, with fresh context. It gets
-the point, the relevant code and `CLAUDE.md` excerpts, and answers agree, disagree or partial with
-evidence. It never edits.
+Spawn one independent subagent per point, in parallel, with fresh context, each on a qualifying
+model per the **Model Policy** in `CLAUDE.md`. It gets the point, the relevant code and
+`CLAUDE.md` excerpts, and answers agree, disagree or partial with evidence. It never edits.
 
 ## 3. Triage
 
@@ -36,12 +36,15 @@ Show a table: `# | point | type | validation | planned action`.
 ## 4. Rules First
 
 Update `CLAUDE.md` (and any duplicated skill text) in its own local commit before the code fix,
-in `CLAUDE.md`'s style and within 100 characters per line.
+in `CLAUDE.md`'s style and within 100 characters per line. Edit the rules yourself only if you
+know your model qualifies under the Model Policy; otherwise delegate the edit to an implementer
+subagent on a qualifying model.
 
 ## 5. Fix
 
-Small fixes are done directly. Larger ones go through `implement-code`, staying on the current
-branch. Apply a new rule to existing code only within the change's scope.
+Small fixes are made directly if you know your model qualifies, as for rule edits; otherwise by
+an implementer subagent on a qualifying model. Larger ones go through `implement-code`, staying on
+the current branch. Apply a new rule to existing code only within the change's scope.
 
 ## 6. Review And Commit
 
