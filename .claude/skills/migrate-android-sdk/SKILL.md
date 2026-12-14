@@ -11,24 +11,29 @@ Use when a new stable Android API level is released, when the user asks, or when
 `upgrade-dependencies` hits platform fallout beyond raising `compileSdk`. Work on its own branch
 and worktree, separate from `upgrade-dependencies`, with one commit per concern.
 
-If `targetSdk` is already the latest stable level, there is nothing to migrate; offer
-`audit-android-features`.
+If `targetSdk` is already the latest stable level, there is no stable migration left; offer
+`audit-android-features`. If the user explicitly asks for a preview migration, continue and include
+the requested preview level.
 
 ## Rules
 
 - Use official sources only: the `developer.android.com` behavior-changes pages (for all apps and
   for apps targeting the level), the API overview, and the platform-related release notes of
   AndroidX, Compose, AGP and Kotlin.
-- Cover stable API levels only. Report previews; migrate them only if the user asks.
+- Cover stable API levels only. Report previews; migrate them only if the user asks, including the
+  requested preview level in gathering.
 - Decide every item as **Applicable**, **Not applicable** (with evidence) or **Deferred** (with a
   reason). Confirm applicability in the code, never from the changelog alone.
 - A deferred item must not be a mandatory migration for the targeted level.
+- Complete applicable all-app behavior changes before raising `targetSdk`. If any remain
+  incomplete, keep `targetSdk` unchanged and report them as blockers.
 - Raise `targetSdk` only when all applicable mandatory migrations are done. Otherwise keep the old
   target and report the blockers.
 - Keep the SDK levels mentioned in `CLAUDE.md` in sync.
 - Keep fixes minimal, with no unrelated refactors, and follow the `CLAUDE.md` conventions.
 - Read the levels from the version catalog and build scripts, never from memory.
-- Never touch or commit `local.properties` or `prod.properties`.
+- Never modify, stage or commit `local.properties` or `prod.properties`. Copy them into a new
+  worktree as `manage-worktrees` requires.
 
 ## Steps
 
@@ -42,12 +47,10 @@ If `targetSdk` is already the latest stable level, there is nothing to migrate; 
 3. **Triage** each item by inspecting the manifests, Gradle scripts, network and database
    configuration, edge-to-edge and insets, background work, notifications, permissions and
    storage, and by grepping for the affected API usage.
-4. **Gate on `targetSdk`.** Decide whether it can be raised, per the Rules.
-5. **Implement.**
+4. **Implement.**
    - Raise `compileSdk` and fix the fallout.
    - Fix the applicable behavior changes for all apps, whatever the gate decides.
-   - If the gate in step 4 allows it, raise `targetSdk` and make the targeted behavior
-     migrations.
+   - Implement applicable targeted behavior migrations for the proposed `targetSdk`.
    - Don't adopt new APIs on this branch; pass the candidates found during the migration to
      `audit-android-features`.
    - Do library bumps the migration requires (AGP, AndroidX, Compose) on this branch, only as far
@@ -55,6 +58,8 @@ If `targetSdk` is already the latest stable level, there is nothing to migrate; 
      full upgrade.
    - Logic changes come with tests per `CLAUDE.md`.
    - Update the levels in `CLAUDE.md`.
+5. **Gate on `targetSdk`.** Raise it only when all applicable mandatory migrations and all-app
+   behavior changes are complete, per the Rules. Otherwise keep the old target and report blockers.
 6. **Verify.** Run `./gradlew app:assembleDebug test lint` and check the manifest merger report.
    Run device checks when a device is available; otherwise list them explicitly as unverified.
 7. **Review and commit.** Pass the Review Gate of `review-code`. Commit per concern, following

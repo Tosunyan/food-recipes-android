@@ -56,8 +56,11 @@ optional features only.
    or L), the risk and the dependencies (library bumps, other backlog work).
 6. **Cross-check duplicates** for every Adopt and Maybe candidate with the method of `plan-next`
    step 2 against open and closed issues, open and merged PRs, WIP branches and the backlog
-   `plan-next` reads. Drop candidates that are done; mark the ones already covered with the issue,
-   PR or branch. An issue closed as not planned counts as covered unless something changed since.
+   `plan-next` reads. Verify remote branch discovery using the safeguards in `plan-next` step 1.
+   If branch discovery is incomplete or unavailable, mark the branch check Unverified and do not
+   treat the candidate as clear. Drop candidates that are done; mark the ones already covered with
+   the issue, PR or branch. An issue closed as not planned counts as covered unless something
+   changed since.
 7. **Hand off.**
    - Report the scope (levels and library versions covered), the audited commit and a decision
      table (feature, source, decision, value, effort, risk, dependencies, evidence or reasoning).
