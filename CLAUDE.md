@@ -231,7 +231,7 @@ ad-hoc tasks.
 - **Coordinator**: the main agent does frontier work itself only if it knows that its own model
   qualifies. If its model is unknown or doesn't qualify, it delegates the work to a subagent on
   a qualifying model.
-- **No silent downgrade**: if no qualifying model, or a panel member named by default or by the
-  user, is available, stop and ask the user. Continue with another model only if the user
+- **No silent downgrade**: stop and ask the user if no qualifying model is available, or if any
+  default or user-named panel member is unavailable. Continue with another model only if the user
   explicitly changes the requirement.
 - A nonqualifying model may review only when the user explicitly names it.

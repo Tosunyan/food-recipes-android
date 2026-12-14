@@ -60,19 +60,24 @@ the requested preview level.
      as required and following the lookup rules of `upgrade-dependencies`; it is not a separate
      full upgrade.
    - Logic changes come with tests per `CLAUDE.md`.
-   - Update the levels in `CLAUDE.md`.
-5. **Gate on `targetSdk`.** Raise it only when all applicable mandatory migrations and all-app
-   behavior changes are complete, per the Rules. Otherwise keep the old target and report blockers.
+   - Update `compileSdk` in `CLAUDE.md`.
+5. **Gate on `targetSdk`.** Raise `targetSdk` and update its `CLAUDE.md` entry only when all
+   applicable mandatory migrations and all-app behavior changes are complete, per the Rules. If the
+   gate blocks, do not raise `targetSdk` or update its `CLAUDE.md` entry: keep only completed
+   targeted migrations that are independently safe and verified on the current `targetSdk`, discard
+   the rest, and report the blockers.
 6. **Verify.** Run `./gradlew app:assembleDebug test lint` and check the manifest merger report.
    Run device checks when a device is available; otherwise list them explicitly as unverified.
 7. **Review and commit.** Pass the Review Gate of `review-code`. Commit per concern, following
    `commit-and-push`: the `compileSdk` raise with its fallout, the library bumps it requires and
-   the all-apps fixes, then, if the gate allowed it, the `targetSdk` raise with its targeted
-   behavior migrations. Never push without confirmation.
+   the all-apps fixes, then, if the gate passed, the `targetSdk` raise with its targeted behavior
+   migrations, or, if the gate blocked, only the completed targeted migrations that are
+   independently safe and verified on the current `targetSdk` as separate commit(s). Never push
+   without confirmation.
 8. **Summarize** with `summarize-changes`. Include a decision table (item, level, decision,
    evidence or reason) in the summary and the PR description only; write nothing to the repo.
    If `targetSdk` is now the latest stable level, offer `audit-android-features` once the result
-   is merged, with the new-API candidates from step 5.
+   is merged, with the new-API candidates from step 4.
 
 ## Acceptance Criteria
 

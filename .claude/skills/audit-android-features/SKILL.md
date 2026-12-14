@@ -62,14 +62,14 @@ optional features only.
    step 2 against open and closed issues, open and merged PRs, WIP branches and the backlog
    `plan-next` reads. Verify remote branch discovery using the safeguards in `plan-next` step 1.
    If branch discovery is incomplete or unavailable, mark the branch check Unverified and do not
-   treat the candidate as clear. Drop candidates that are done; mark the ones already covered with
-   the issue, PR or branch. An issue closed as not planned counts as covered unless something
-   changed since.
+   treat the candidate as clear. Drop candidates that are done; keep the ones already covered by
+   an issue, PR or WIP branch in the decision table marked with that coverage. An issue closed as
+   not planned counts as covered unless something changed since.
 7. **Hand off.**
    - Report the scope (levels and library versions covered), the audited commit and a decision
      table (feature, source, decision, value, effort, risk, dependencies, evidence or reasoning).
-   - Draft a backlog item per remaining candidate, with the type and sections `create-issue`
-     defines if that skill exists, otherwise `## Overview`, `## Proposal` and
+   - Draft a backlog item per uncovered Adopt and Maybe candidate, with the type and sections
+     `create-issue` defines if that skill exists, otherwise `## Overview`, `## Proposal` and
      `## Acceptance Criteria`. Note candidates blocked by other work as such (e.g. depends on a
      navigation migration) and still propose them.
    - Leave the drafts in the report. If the owner asks to file them, do it afterwards with
@@ -81,6 +81,7 @@ optional features only.
 - The audit changed no files: `git status` is the same before and after.
 - Every gathered feature has a decision with evidence; every Skip has its reasoning.
 - All cross-cutting categories are covered.
-- No candidate duplicates an open issue, PR or WIP branch.
+- No drafted backlog item duplicates an existing issue, PR or WIP branch, and covered candidates
+  are marked with their coverage in the decision table.
 - No issue or project field was created or changed during the audit.
 - The report states the scope and the audited commit.

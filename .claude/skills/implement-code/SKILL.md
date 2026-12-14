@@ -15,11 +15,11 @@ several, propose how to split it and confirm.
 ## Models
 
 Every role follows the **Model Policy** in `CLAUDE.md`: the planner, the plan reviewer, the
-implementer, the fix implementer and the code reviewers run on qualifying models. If a model is
-unavailable, the run stops to ask the user instead of silently downgrading it, and continues once
-the user decides. The main agent's own analysis and decisions follow the coordinator rule there. The
-plan must still be detailed enough (files, signatures, ordered steps) that the implementer makes no
-design decisions.
+implementer and the fix implementer run on qualifying models, and the code reviewers do too unless
+the user explicitly names a nonqualifying reviewer. If a model is unavailable, the run stops to ask
+the user instead of silently downgrading it, and continues once the user decides. The main agent's
+own analysis and decisions follow the coordinator rule there. The plan must still be detailed
+enough (files, signatures, ordered steps) that the implementer makes no design decisions.
 
 ## Checkpoints
 
