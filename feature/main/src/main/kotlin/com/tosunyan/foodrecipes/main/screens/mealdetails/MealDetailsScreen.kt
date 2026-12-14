@@ -247,7 +247,7 @@ class MealDetailsScreen(
                     .run {
                         with(LocalSharedTransitionScope.current) {
                             sharedElement(
-                                state = rememberSharedContentState("MealItem.thumbnail"),
+                                sharedContentState = rememberSharedContentState("MealItem.thumbnail"),
                                 animatedVisibilityScope = LocalAnimatedContentScope.current,
                             )
                         }
