@@ -44,16 +44,16 @@ without an RC. See "Production and hotfixes" below.
 
 Bump `versionCode` and `versionName` in the same PR as the change they belong to:
 
-| Change                                      | Bump                                        |
-|---------------------------------------------|---------------------------------------------|
-| User-visible feature                        | `versionCode` + phase counter               |
+| Change                                                  | Bump                                |
+|---------------------------------------------------------|-------------------------------------|
+| User-visible feature                                    | `versionCode` + phase counter       |
 | Room migration (DB `version` change), snapshot or alpha | `versionCode` + phase counter, once |
-| Room migration, beta or RC                  | `versionCode` only, see below                |
-| Both of the above in one PR (snapshot/alpha) | `versionCode` + phase counter, once         |
-| Refactor, tests, docs, CI, dependency bumps | None                                        |
-| AI tooling changes                          | None                                        |
-| Bug fix in snapshot or alpha                | None                                        |
-| Bug fix in beta or RC                       | None at fix time, see below                 |
+| Room migration, beta or RC                              | `versionCode` only, see below       |
+| Both of the above in one PR (snapshot/alpha)            | `versionCode` + phase counter, once |
+| Refactor, tests, docs, CI, dependency bumps             | None                                |
+| AI tooling changes                                      | None                                |
+| Bug fix in snapshot or alpha                            | None                                |
+| Bug fix in beta or RC                                   | None at fix time, see below         |
 
 A PR with a Room migration states the old and new database version in its description. A
 migration in beta or RC bumps `versionCode` on its own PR right away (a database change can't
