@@ -14,16 +14,12 @@ several, propose how to split it and confirm.
 
 ## Models
 
-Planning quality decides everything downstream, so spend the capability there:
-
-- **Planner and plan reviewer**: frontier-level models. The plan must be detailed enough (files,
-  signatures, ordered steps) that a cheaper model can implement it without design decisions.
-- **Implementer**: a mid-tier model by default, to save tokens. Use a frontier-level model when the
-  plan marks an area as high-risk (concurrency, Room schema, navigation, security) or when a fix
-  round has failed.
-- **Code reviewers**: frontier-level, as defined in `review-code`.
-
-Pick the most capable available model for each tier; don't hardcode model names.
+Every role follows the **Model Policy** in `CLAUDE.md`: the planner, the plan reviewer, the
+implementer and the fix implementer run on qualifying models, and the code reviewers do too unless
+the user explicitly names a nonqualifying reviewer. If a model is unavailable, the run stops to ask
+the user instead of silently downgrading it, and continues once the user decides. The main agent's
+own analysis and decisions follow the coordinator rule there. The plan must still be detailed
+enough (files, signatures, ordered steps) that the implementer makes no design decisions.
 
 ## Checkpoints
 
@@ -95,9 +91,9 @@ re-run step 3 for substantial changes. Don't start implementing before approval.
   on an unmerged branch, branch off it from `origin/<branch>`. Otherwise create `feature/<name>`,
   `refactor/<name>` or `fix/<name>` from the latest `origin/main`. Don't carry over unrelated
   changes.
-- Spawn an **implementer** subagent (model tier per **Models**) with the approved plan. It follows
-  `CLAUDE.md` and the relevant project skills (`add-feature-screen`, `add-api-endpoint`), writes
-  the planned tests, runs and compiles the affected modules, and does not commit.
+- Spawn an **implementer** subagent (qualifying model per **Models**) with the approved plan. It
+  follows `CLAUDE.md` and the relevant project skills (`add-feature-screen`, `add-api-endpoint`),
+  writes the planned tests, runs and compiles the affected modules, and does not commit.
 - The implementer reports what it did, deviations from the plan with reasons, blockers and open
   questions. Don't let it silently expand scope; extra findings go to the summary instead.
 - For device bugs, after the implementer finishes, repeat the reproduction from `investigate-issue`
@@ -111,8 +107,9 @@ re-run step 3 for substantial changes. Don't start implementing before approval.
    default panel or the one the user named; no blocking findings, max 3 rounds; nits are fixed or
    waived once the gate passes, without another round). The gate receives the task statement but
    never the plan's reasoning.
-2. Fixes are made by an implementer subagent with the findings, not by the reviewers; what is
-   fixed between rounds and after the gate follows `review-code`.
+2. Fixes are made by a fix implementer subagent (qualifying model per **Models**) with the
+   findings, not by the reviewers; what is fixed between rounds and after the gate follows
+   `review-code`.
 3. If the gate still fails after its rounds, don't commit. Go to step 7 and report the remaining
    findings.
 4. Otherwise commit locally following `commit-and-push` (message format, no AI co-author, no

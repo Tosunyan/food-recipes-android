@@ -15,10 +15,11 @@ description: >-
 - Edit only the `[versions]` section of `gradle/libs.versions.toml`. When using `sed`, scope it to
   that section; an unscoped `^name = ` pattern also rewrites `[plugins]`/`[libraries]` aliases of
   the same name.
-- Fallout from the upgrade (raising `compileSdk`/`targetSdk`, plugin or build-script migrations
-  required by a new major version) is in scope: do it rather than holding libraries back, unless
-  the user says otherwise.
-- Keep the SDK levels mentioned in `CLAUDE.md` in sync.
+- Fallout from the upgrade is in scope: raise `compileSdk` only as far as the libraries require,
+  and do plugin or build-script migrations required by a new major version, rather than holding
+  libraries back, unless the user says otherwise. Raising `targetSdk` and migrating its behavior
+  changes go through `migrate-android-sdk`.
+- Keep the SDK levels mentioned in `CLAUDE.md` in sync when `compileSdk` changes.
 - Work on a `refactor/upgrade-dependencies` branch (see `commit-and-push`).
 
 ## Steps
