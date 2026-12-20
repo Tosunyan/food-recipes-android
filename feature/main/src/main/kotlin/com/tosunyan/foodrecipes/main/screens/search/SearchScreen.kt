@@ -6,13 +6,19 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -30,8 +36,11 @@ import com.tosunyan.foodrecipes.main.screens.mealdetails.MealDetailsScreen
 import com.tosunyan.foodrecipes.model.MealDetailsModel
 import com.tosunyan.foodrecipes.main.R
 import com.tosunyan.foodrecipes.main.components.meals.MealDetailsList
+import com.tosunyan.foodrecipes.main.screens.bottomnavigation.TabReselectedEffect
+import com.tosunyan.foodrecipes.main.utils.ResetScrollWhileHiddenEffect
 import com.tosunyan.foodrecipes.main.utils.pushIfNotCurrent
 import com.tosunyan.foodrecipes.ui.theme.FoodRecipesTheme
+import com.tosunyan.foodrecipes.ui.utils.scrollToTopSmoothly
 import org.koin.compose.viewmodel.koinViewModel
 
 class SearchScreen : Tab {
@@ -48,11 +57,32 @@ class SearchScreen : Tab {
     override fun Content() {
         val viewModel = koinViewModel<SearchViewModel>()
         val navigator = LocalNavigator.current?.parent ?: return
+        val meals = viewModel.meals.collectAsState().value
+        val emptyItemData = viewModel.emptyItemData.collectAsState().value
+        val lazyListState = rememberLazyListState()
+        val focusRequester = remember(::FocusRequester)
+        val keyboardController = LocalSoftwareKeyboardController.current
+        val density = LocalDensity.current
+        val hasResults by rememberUpdatedState(emptyItemData == null && meals.isNotEmpty())
+
+        ResetScrollWhileHiddenEffect(lazyListState, isListHidden = emptyItemData != null)
+
+        // A hidden list keeps its last layout and a stale canScrollBackward, so skip it.
+        TabReselectedEffect(this) {
+            if (hasResults) {
+                lazyListState.scrollToTopSmoothly(density)
+            }
+
+            focusRequester.requestFocus()
+            keyboardController?.show()
+        }
 
         Content(
             input = viewModel.searchInput.collectAsState().value,
-            meals = viewModel.meals.collectAsState().value,
-            emptyItemData = viewModel.emptyItemData.collectAsState().value,
+            meals = meals,
+            emptyItemData = emptyItemData,
+            lazyListState = lazyListState,
+            focusRequester = focusRequester,
             onSearchInputChange = viewModel::onSearchInputChange,
             onSearchCloseClick = viewModel::onSearchCloseClick,
             onMealItemClick = {
@@ -68,13 +98,13 @@ class SearchScreen : Tab {
         input: String = "",
         meals: List<MealDetailsModel> = emptyList(),
         emptyItemData: EmptyItemData? = null,
+        lazyListState: LazyListState = rememberLazyListState(),
+        focusRequester: FocusRequester = remember(::FocusRequester),
         onSearchInputChange: (String) -> Unit = { },
         onSearchCloseClick: () -> Unit = { },
         onMealItemClick: (MealDetailsModel) -> Unit = { },
         onSaveIconClick: (MealDetailsModel) -> Unit = { },
     ) {
-        val focusRequester = remember(::FocusRequester)
-
         LaunchedEffect(Unit) {
             focusRequester.requestFocus()
         }
@@ -117,6 +147,7 @@ class SearchScreen : Tab {
             } else {
                 MealDetailsList(
                     meals = meals,
+                    lazyListState = lazyListState,
                     contentPadding = PaddingValues(
                         start = 0.dp,
                         end = 0.dp,

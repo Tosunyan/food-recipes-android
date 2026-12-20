@@ -7,11 +7,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -21,17 +24,19 @@ import cafe.adriel.voyager.navigator.tab.Tab
 import cafe.adriel.voyager.navigator.tab.TabOptions
 import com.inconceptlabs.designsystem.components.core.Text
 import com.inconceptlabs.designsystem.theme.AppTheme
+import com.tosunyan.foodrecipes.main.R
+import com.tosunyan.foodrecipes.main.components.listitem.CategoryItem
+import com.tosunyan.foodrecipes.main.components.listitem.RegionItem
+import com.tosunyan.foodrecipes.main.components.meals.DailySpecialItem
 import com.tosunyan.foodrecipes.main.screens.mealdetails.MealDetailsScreen
 import com.tosunyan.foodrecipes.main.screens.meals.MealsScreen
 import com.tosunyan.foodrecipes.model.CategoryModel
 import com.tosunyan.foodrecipes.model.MealDetailsModel
 import com.tosunyan.foodrecipes.model.RegionModel
-import com.tosunyan.foodrecipes.main.R
-import com.tosunyan.foodrecipes.main.components.listitem.CategoryItem
-import com.tosunyan.foodrecipes.main.components.listitem.RegionItem
-import com.tosunyan.foodrecipes.main.components.meals.DailySpecialItem
+import com.tosunyan.foodrecipes.main.screens.bottomnavigation.TabReselectedEffect
 import com.tosunyan.foodrecipes.main.utils.pushIfNotCurrent
 import com.tosunyan.foodrecipes.ui.theme.FoodRecipesTheme
+import com.tosunyan.foodrecipes.ui.utils.scrollToTopSmoothly
 import org.koin.compose.viewmodel.koinViewModel
 
 class HomeScreen : Tab {
@@ -48,8 +53,15 @@ class HomeScreen : Tab {
     override fun Content() {
         val viewModel: HomeViewModel = koinViewModel()
         val navigator = LocalNavigator.current?.parent ?: return
+        val gridState = rememberLazyGridState()
+        val density = LocalDensity.current
+
+        TabReselectedEffect(this) {
+            gridState.scrollToTopSmoothly(density)
+        }
 
         Content(
+            gridState = gridState,
             dailySpecial = viewModel.randomMeal.collectAsState().value,
             categories = viewModel.categories.collectAsState().value,
             regions = viewModel.regions.collectAsState().value,
@@ -74,6 +86,7 @@ class HomeScreen : Tab {
         dailySpecial: MealDetailsModel?,
         categories: List<CategoryModel>,
         regions: List<RegionModel>,
+        gridState: LazyGridState = rememberLazyGridState(),
         onDailySpecialClick: (MealDetailsModel) -> Unit = {},
         onSaveIconClick: (MealDetailsModel) -> Unit = {},
         onCategoryItemClick: (CategoryModel) -> Unit = {},
@@ -81,6 +94,7 @@ class HomeScreen : Tab {
     ) {
         LazyVerticalGrid(
             columns = GridCells.Fixed(SpanCount),
+            state = gridState,
             contentPadding = PaddingValues(vertical = 24.dp, horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
