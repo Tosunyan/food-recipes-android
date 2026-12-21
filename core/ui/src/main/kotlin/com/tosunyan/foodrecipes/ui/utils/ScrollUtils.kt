@@ -14,6 +14,7 @@ import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.currentCoroutineContext
+import kotlin.math.ceil
 
 // TEMPORARY: tunable for trying on a device. Option B to try: ease-out quart,
 // CubicBezierEasing(0.25f, 1f, 0.5f, 1f), with the same 200..350 ms and 0.25 ms/dp.
@@ -99,12 +100,17 @@ private fun LazyLayoutScrollScope.distanceToTop(): Float {
 }
 
 /**
- * Jumps to [animatedDistance] from the top when the top is farther, so every scroll animates
- * the same distance and long lists don't scroll through every item.
+ * Snaps to the item about [animatedDistance] from the top when the top is farther, so every
+ * scroll animates about the same distance and long lists don't scroll through every item. The
+ * target index comes from the average item size, as the distance to unlaid items is an estimate.
  */
 private fun LazyLayoutScrollScope.jumpCloserToTop(animatedDistance: Float) {
-    val jumpDistance = distanceToTop() - animatedDistance
-    if (jumpDistance <= 0f) return
+    val distance = distanceToTop()
+    if (distance <= animatedDistance) return
 
-    scrollBy(-jumpDistance)
+    val averageItemSize = (distance + firstVisibleItemScrollOffset) /
+        firstVisibleItemIndex.coerceAtLeast(1)
+    val targetIndex = ceil(animatedDistance / averageItemSize).toInt()
+        .coerceAtMost(firstVisibleItemIndex)
+    snapToItem(targetIndex)
 }

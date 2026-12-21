@@ -11,13 +11,10 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -40,7 +37,6 @@ import com.tosunyan.foodrecipes.main.screens.bottomnavigation.TabReselectedEffec
 import com.tosunyan.foodrecipes.main.utils.ResetScrollWhileHiddenEffect
 import com.tosunyan.foodrecipes.main.utils.pushIfNotCurrent
 import com.tosunyan.foodrecipes.ui.theme.FoodRecipesTheme
-import com.tosunyan.foodrecipes.ui.utils.scrollToTopSmoothly
 import org.koin.compose.viewmodel.koinViewModel
 
 class SearchScreen : Tab {
@@ -62,17 +58,11 @@ class SearchScreen : Tab {
         val lazyListState = rememberLazyListState()
         val focusRequester = remember(::FocusRequester)
         val keyboardController = LocalSoftwareKeyboardController.current
-        val density = LocalDensity.current
-        val hasResults by rememberUpdatedState(emptyItemData == null && meals.isNotEmpty())
 
         ResetScrollWhileHiddenEffect(lazyListState, isListHidden = emptyItemData != null)
 
-        // A hidden list keeps its last layout and a stale canScrollBackward, so skip it.
         TabReselectedEffect(this) {
-            if (hasResults) {
-                lazyListState.scrollToTopSmoothly(density)
-            }
-
+            viewModel.onSearchCloseClick()
             focusRequester.requestFocus()
             keyboardController?.show()
         }
