@@ -63,4 +63,7 @@ Planned work, known bugs and the backlog are tracked in
 [GitHub Issues](https://github.com/Tosunyan/food-recipes-android/issues) and on the
 [project board](https://github.com/users/Tosunyan/projects/1).
 
+## Contributing
+See [CONTRIBUTING.md](CONTRIBUTING.md) for what every pull request must contain.
+
 [props]: https://docs.google.com/spreadsheets/d/1MuSYiBYV134sgj6BprrIJxMGM5QlVHRFwMjyO-bLQik/edit
