@@ -90,8 +90,8 @@ re-run step 3 for substantial changes. Don't start implementing before approval.
   same PR, use that branch's worktree too. If the approved plan depends on code that exists only
   on an unmerged branch, branch off it from `origin/<branch>`. Otherwise create `feature/<name>`,
   `refactor/<name>` or `fix/<name>` from the latest `origin/main`, with the issue number first
-  (`feature/<n>-<name>`) when the task comes from an issue (see `commit-and-push`). Don't carry over unrelated
-  changes.
+  (`feature/<n>-<name>`) when the task comes from an issue (see `commit-and-push`). Don't carry
+  over unrelated changes.
 - Spawn an **implementer** subagent (qualifying model per **Models**) with the approved plan. It
   follows `CLAUDE.md` and the relevant project skills (`add-feature-screen`, `add-api-endpoint`),
   writes the planned tests, runs and compiles the affected modules, and does not commit.
