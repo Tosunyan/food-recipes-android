@@ -18,7 +18,7 @@ comment/reply or resolve a thread without explicit confirmation.**
    ```bash
    fields=number,url,headRefName,headRefOid
    fields+=,headRepository,headRepositoryOwner
-   fields+=,isCrossRepository,maintainerCanModify,baseRefName,state
+   fields+=,isCrossRepository,maintainerCanModify,baseRefName,state,isDraft
    gh pr view [<number>] --json "$fields"
    ```
 
@@ -148,6 +148,12 @@ If every finding was skipped (nothing to commit), skip sections 6 and 7 and go t
 
 ## 7. Push
 
+Before pushing, change nothing on the PR. If a committed fix changes device-visible behavior,
+capture fresh evidence of the committed state into the branch's evidence directory
+(`open-pull-request`, "Evidence"); `implement-code` already did this in its step 6. Without a
+device on a ready-for-review PR (`isDraft` false), hold the push, or name the draft conversion
+of step 4 in the push confirmation.
+
 1. Find the remote matching the PR head repository (`headRepository`): compare the `git remote -v`
    URLs and check the actual push URLs (`git remote get-url --push --all <remote>`), which can
    differ from the fetch URL and can be several. Require exactly one push URL, matching the PR
@@ -158,6 +164,11 @@ If every finding was skipped (nothing to commit), skip sections 6 and 7 and go t
    moved: stop and propose a rebase or merge.
 3. `git fetch <push-url> <headRefName>`, show `git --no-pager log --oneline FETCH_HEAD..HEAD`, ask
    for explicit confirmation, then `git push <remote> HEAD:<headRefName>`.
+4. Only for the no-device case above, and only after steps 1–2 passed, the user confirmed and the
+   push succeeded: run `mkdir -p "$evidence"`, convert the PR to a draft
+   (`gh pr ready <n> -R <owner>/<repo> --undo`) and edit its body like **Updating Evidence** in
+   `open-pull-request` (`gh pr edit <n> -R <owner>/<repo> --body-file "$evidence/body.md"`): set
+   the pending Verification line and clear the stale items under **Evidence**.
 
 ## 8. Reply And Resolve
 
@@ -167,7 +178,15 @@ If every finding was skipped (nothing to commit), skip sections 6 and 7 and go t
   (`gh pr view <n> --json headRefOid`, then fetch that SHA and check
   `git merge-base --is-ancestor <fix-sha> <headRefOid>` succeeds). Otherwise leave it
   open unless the user explicitly approves closing it (e.g. a Skip).
-- Write each body to a file in the working directory (not `/tmp`), e.g. `pr-reply.md`.
+- Fresh evidence: after the push, follow "Updating Evidence" in `open-pull-request` with
+  `-R <owner>/<repo>`, with a separate confirmation. Its body file lives in the evidence
+  directory, which stays until the cleanup at the end of this section.
+- Write each reply body to a file in the working directory (not `/tmp`), e.g. `pr-reply.md`.
+- Media in a reply: only a general comment can carry it. Run `mkdir -p "$evidence"` before
+  writing the reply file or capturing the media there, then
+  `gh pr comment <n> -R <owner>/<repo> --body-file "$evidence/pr-reply.md" --attach
+  "$evidence/<file>"` after the privacy check (`CONTRIBUTING.md`) and confirmation. Inline thread
+  replies through `gh api` can't attach media.
 - Inline thread (`<comment id>` is the thread's first comment `databaseId`; `-f` doesn't read
   files):
   `gh api repos/<owner>/<repo>/pulls/<n>/comments/<comment id>/replies -F body=@pr-reply.md`
@@ -182,7 +201,6 @@ If every finding was skipped (nothing to commit), skip sections 6 and 7 and go t
   }'
   ```
 
-- Delete the body files afterwards; `git status` must not show them.
 - **CodeRabbit re-review quota**: the free OSS quota allows very few reviews, so don't spend it on
   iterative updates. When the repository owner opened the PR and CodeRabbit's latest review is
   `CHANGES_REQUESTED`, address the findings, then (after the fix is pushed and the replies/resolves
@@ -191,6 +209,12 @@ If every finding was skipped (nothing to commit), skip sections 6 and 7 and go t
   comment, and verify afterwards that the review state changed
   (`gh pr view <n> -R <owner>/<repo> --json reviewDecision`). Use
   `gh pr comment <n> -R <owner>/<repo> --body '@coderabbitai resolve'`.
+- Clean up last, once all body updates and replies are posted: delete the reply files in the
+  working directory; `git status` must not show them. Delete the evidence directory only if
+  `$evidence` is set and the directory exists
+  (`[ -n "$evidence" ] && [ -d "$evidence" ] && rm -rf "$evidence"`), and no unpushed local
+  commit still needs its unuploaded files. Keep it and tell the user its path after a reply-only
+  fallback, a declined push, a moved PR head or a failed upload (for the retry).
 
 ## 9. Summarize
 

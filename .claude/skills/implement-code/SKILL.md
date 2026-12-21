@@ -45,10 +45,12 @@ Resolve the task before planning:
 - Ask the user only when a decision is expensive to reverse or can't be inferred from the code and
   `CLAUDE.md`.
 - At the start, check for finished worktrees to clean up (`manage-worktrees`, section 5).
-- **Bugs**: for a bug visible at runtime, run `investigate-issue` in reproduce-only mode first,
-  on the checkout that contains the bug (the existing worktree of the branch that has it, see
-  `manage-worktrees`, otherwise the current checkout), with no new branch and no tracked
-  edits. Pass its evidence to the planner.
+- **Bugs and performance**: for a bug visible at runtime or performance work, run
+  `investigate-issue` in reproduce-only mode first to capture the baseline, on the checkout that
+  contains the code (the existing worktree of the branch that has it, see `manage-worktrees`,
+  otherwise the current checkout), with no new branch and no tracked edits. Decide the branch
+  name first (see step 5); it keys the evidence directory. Pass the evidence and its directory
+  to the planner.
   For a bug with a unit-testable cause, the plan starts with a failing test that reproduces it.
   If no device or reproduction is possible, record that as an assumption.
 
@@ -96,10 +98,11 @@ re-run step 3 for substantial changes. Don't start implementing before approval.
   writes the planned tests, runs and compiles the affected modules, and does not commit.
 - The implementer reports what it did, deviations from the plan with reasons, blockers and open
   questions. Don't let it silently expand scope; extra findings go to the summary instead.
-- For device bugs, after the implementer finishes, repeat the reproduction from `investigate-issue`
-  step 4 on the branch (compare with the baseline), then run only the device and temp-file items
-  of its step 5 (restore device settings, delete recordings and temp files). Don't commit or edit
-  the issue yet, and only then start the review gate.
+- For device bugs and performance work, after the implementer finishes, repeat the reproduction
+  from `investigate-issue` step 4 on the branch (compare with the baseline), then run only the
+  device and temp-file items of its step 5 (restore device settings, delete recordings from
+  `/sdcard` and temp files; keep the evidence directory). Don't commit or edit the issue yet,
+  and only then start the review gate.
 
 ## 6. Review And Commit
 
@@ -114,11 +117,16 @@ re-run step 3 for substantial changes. Don't start implementing before approval.
    findings.
 4. Otherwise commit locally following `commit-and-push` (message format, no AI co-author, no
    secrets, one logical change per commit). **Do not push.**
+5. If the change is device-verifiable (`CONTRIBUTING.md`), make sure the evidence directory
+   shows the committed state (see `open-pull-request`, "Evidence"): re-capture bug evidence if
+   review fixes changed the fixed code, and capture it now for other changes. Without a device,
+   note it for the summary.
 
 ## 7. Summarize And Confirm Push
 
-Follow `.claude/skills/summarize-changes/SKILL.md` to present the result, then **ask for explicit
-confirmation before `git push`**, showing the branch and commits. Offer to open a PR via
+Follow `.claude/skills/summarize-changes/SKILL.md` to present the result, including the evidence
+files or why there are none, then **ask for explicit confirmation before `git push`**, showing the
+branch and commits. Offer to open a PR via
 `open-pull-request` only after the push.
 
 ## Rules

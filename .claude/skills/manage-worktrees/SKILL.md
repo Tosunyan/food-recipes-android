@@ -69,16 +69,22 @@ nothing. Any uncertainty means **keep and report**; never guess.
      another session" and recommend keeping it. Remove it only if the owner explicitly says so;
    - anything else (no upstream information, a failed command): keep.
 5. Ask the owner, with all details **in the question** (see `CLAUDE.md`, "Asking the user"): the
-   candidates (path, branch, PR number and state, why eligible, "clean, nothing unpushed"), the
-   kept worktrees with the reason (including "no work yet" ones, recommended to keep), the
-   commands to run, and a recommendation (remove the candidates).
+   candidates (path, branch, PR number and state, why eligible, "clean, nothing unpushed") and
+   their leftover evidence directories (`<root>-worktrees/.evidence/<branch-dir>`, `<branch-dir>`
+   as in `open-pull-request`, "Evidence"), the kept worktrees with the reason (including "no work
+   yet" ones, recommended to keep), the commands to run, and a recommendation (remove the
+   candidates). Also list orphaned `.evidence/*` entries that match no worktree branch: they may
+   belong to an in-progress reproduction of another session (reproduce-only runs create them
+   before the worktree), so say so. They are kept and deleted only if the owner explicitly says
+   so, and only if `git worktree list`, re-run right before deleting, still shows no matching
+   branch. These count as something to report even without other candidates.
 6. On confirmation, **re-check immediately before removing**: fetch again, and require the branch
    tip to be unchanged and the worktree still clean (including ignored files), with the PR lookup
    (limit and repository match) and eligibility unchanged. If anything changed, abort and
    report. Then run `git worktree remove <path>` (never `--force`) and `git branch -D <branch>`.
    PRs are squash-merged, so `-d` refuses such a branch (its commits aren't on `main`). `-D` is
    safe here because every candidate passed the containment check; list it among the commands in
-   the question.
+   the question. Then delete that branch's evidence directory if it exists.
    Never remove the worktree you are working in.
 
 ## 6. Reviewing A Ready Branch

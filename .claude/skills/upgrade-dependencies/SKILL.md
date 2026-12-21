@@ -45,6 +45,7 @@ description: >-
 
 - `./gradlew app:assembleDebug test` succeeds (what CI runs: tests on pull requests, the build on
   deploy pushes) and so does `lint`.
+- A device smoke check has evidence per `CONTRIBUTING.md`, or is listed as unverified.
 - Only the catalog, build scripts, docs and code required by the upgrade changed; no secrets staged.
 - The summary lists upgraded versions (old → new), held-back dependencies with reasons, and
   migrations performed.

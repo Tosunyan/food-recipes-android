@@ -67,7 +67,7 @@ the requested preview level.
    targeted migrations that are independently safe and verified on the current `targetSdk`, discard
    the rest, and report the blockers.
 6. **Verify.** Run `./gradlew app:assembleDebug test lint` and check the manifest merger report.
-   Run device checks when a device is available; otherwise list them explicitly as unverified.
+   Device checks follow `CONTRIBUTING.md`; without a device, list them as unverified.
 7. **Review and commit.** Pass the Review Gate of `review-code`. Commit per concern, following
    `commit-and-push`: the `compileSdk` raise with its fallout, the library bumps it requires and
    the all-apps fixes, then, if the gate passed, the `targetSdk` raise with its targeted behavior
@@ -86,4 +86,5 @@ the requested preview level.
 - `targetSdk` is raised only when no applicable mandatory migration is open; otherwise the
   blockers are reported.
 - `CLAUDE.md` levels match the build scripts.
-- Unverified device checks are listed; no secrets staged.
+- Device checks have evidence per `CONTRIBUTING.md`, or are listed as unverified; no secrets
+  staged.
