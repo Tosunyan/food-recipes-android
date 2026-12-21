@@ -156,7 +156,7 @@ Unit tests cover mappers, repositories and ViewModels in `core:common`, `core:da
 `core:network` and `feature:main`. Logic changes (mappers, repositories, ViewModels, DAOs,
 migrations, bug fixes) come with a test in the same commit, following the Tests conventions
 above; run the affected module (`./gradlew :feature:main:test`). Pure UI, styling, docs and
-config changes need no test: compile them and, where it matters, check on a device.
+config changes need no test: compile them. Device verification follows `CONTRIBUTING.md`.
 
 ## Local Setup & Secrets
 
@@ -179,6 +179,8 @@ config changes need no test: compile them and, where it matters, check on a devi
   the main checkout (see `manage-worktrees`). The main checkout stays on `main` (or detached) and
   is never switched. Verify the branch before every push. Clean up finished worktrees with
   `manage-worktrees` at the start of a session.
+- Pull requests follow `CONTRIBUTING.md`: every device-verifiable change is verified on a
+  device, and the PR carries image or video evidence (agent steps: `open-pull-request`).
 
 ## Issues
 
