@@ -48,6 +48,10 @@ class DefaultSavedMealsRepositoryTest {
     private val mealId = "52772"
     private val ingredientId = "1"
 
+    private val mealDetailsDto = mockk<MealDetailsDto>(relaxed = true) {
+        every { idMeal } returns mealId
+    }
+
     private val dispatcherProvider = TestDispatcherProvider()
     private val mealDao = FakeMealDao()
     private val ingredientDao = FakeIngredientDao()
@@ -59,7 +63,7 @@ class DefaultSavedMealsRepositoryTest {
     }
 
     private val apiService = mockk<ApiService> {
-        coEvery { getMealDetails(mealId) } returns ListDto(listOf(mealDetailsDto(mealId)))
+        coEvery { getMealDetails(mealId) } returns ListDto(listOf(mealDetailsDto))
     }
 
     private val repository = DefaultSavedMealsRepository(
@@ -69,18 +73,17 @@ class DefaultSavedMealsRepositoryTest {
         logger = logger,
     )
 
-    // withTransaction is an extension in Room's RoomDatabaseKt facade that needs a real database,
-    // so it's stubbed to run the block directly
     @BeforeTest
-    fun setUp() {
+    fun setup() {
         mockkStatic(RoomDatabaseFacade)
+
         coEvery { database.withTransaction(any<suspend () -> Unit>()) } coAnswers {
             secondArg<suspend () -> Unit>().invoke()
         }
     }
 
     @AfterTest
-    fun tearDown() {
+    fun teardown() {
         unmockkStatic(RoomDatabaseFacade)
     }
 
@@ -130,7 +133,7 @@ class DefaultSavedMealsRepositoryTest {
             val mealDetailsLoad = CompletableDeferred<Unit>()
             coEvery { apiService.getMealDetails(mealId) } coAnswers {
                 mealDetailsLoad.await()
-                ListDto(listOf(mealDetailsDto(mealId)))
+                ListDto(listOf(mealDetailsDto))
             }
             launch { repository.toggleSaved(meal) }
 
@@ -179,7 +182,7 @@ class DefaultSavedMealsRepositoryTest {
             val savedMealIds = collectSavedMealIds(backgroundScope)
             coEvery { apiService.getMealDetails(mealId) } coAnswers {
                 CompletableDeferred<Unit>().await()
-                ListDto(listOf(mealDetailsDto(mealId)))
+                ListDto(listOf(mealDetailsDto))
             }
             val toggling = launch { repository.toggleSaved(MealModel(id = mealId)) }
             assertTrue(mealId in savedMealIds.value)
@@ -211,7 +214,7 @@ class DefaultSavedMealsRepositoryTest {
             mealDao.observedMealIds.value = listOf(mealId)
             coEvery { apiService.getMealDetails(mealId) } coAnswers {
                 CompletableDeferred<Unit>().await()
-                ListDto(listOf(mealDetailsDto(mealId)))
+                ListDto(listOf(mealDetailsDto))
             }
             backgroundScope.launch { repository.toggleSaved(MealModel(id = mealId)) }
 
@@ -277,12 +280,6 @@ class DefaultSavedMealsRepositoryTest {
             started = SharingStarted.Eagerly,
             initialValue = emptySet(),
         )
-    }
-
-    private fun mealDetailsDto(id: String): MealDetailsDto {
-        return mockk<MealDetailsDto>(relaxed = true) {
-            every { idMeal } returns id
-        }
     }
 
     private class FakeMealDao : MealDao {

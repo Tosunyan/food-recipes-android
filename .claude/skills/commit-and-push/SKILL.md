@@ -10,7 +10,9 @@ description: >-
 ## Branches
 
 - Never commit directly to `main`.
-- Naming: `feature/<short-kebab-name>`, `refactor/<name>` or `fix/<name>`.
+- Naming: `feature/<short-kebab-name>`, `refactor/<name>` or `fix/<name>`. When the work solves an
+  issue, put its number first: `feature/<n>-<short-kebab-name>` (`gh issue develop <n> --name
+  <branch>` creates it linked to the issue).
 - Create a worktree for every branch of work with `manage-worktrees`: from the latest
   `origin/main`, or from `origin/<feature-branch>` when the work builds on code that exists only on
   an unmerged feature branch. Never switch branches in the main checkout. The parent branch must be
@@ -34,6 +36,9 @@ description: >-
 - **Description** (optional): one paragraph of 1–2 sentences with extra context — no more.
 - **Never** add AI co-author trailers (e.g. `Co-authored-by: Copilot`, `Co-Authored-By: Claude`) or
   "Generated with" footers.
+- **Issue**: don't put the issue number in the headline; the branch name and the PR carry it.
+  Add `Refs #<n>` to the description only on a refactoring or infrastructure commit that comes
+  before the fix.
 - One logical change per commit; split unrelated changes.
 
 ## Committing

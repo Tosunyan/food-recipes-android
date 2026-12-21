@@ -80,11 +80,13 @@ it.
   `buildConfigField` names are `PascalCase` (`BuildConfig.MealApiKey`).
 - **Declarations**: always put an empty line after a class, object or companion object opening
   line.
-- **Declaration order**: in a file, put top-level constants, properties and helper functions
-  above the main declaration, and secondary classes and objects (private implementations,
-  fakes) below it. In Compose files the public composable comes first, then its private
-  composables, then the preview. Inside classes keep the Kotlin order: properties, `init`,
-  functions, companion object.
+- **Declaration order**: in a file built around a class, interface or object, put top-level
+  constants, properties and the private helpers it uses above it, and secondary classes and
+  objects (private implementations, fakes) below it. In a file of only top-level functions
+  (`*Utils`, mappers), put constants and properties first, then public functions, then private
+  ones. In Compose files the public composable comes first, then its private composables, then
+  the preview. Inside classes keep the Kotlin order: properties, `init`, functions, companion
+  object.
 - **Naming by type**: don't put a type in a member name (`getSavedMealIdsFlow`). Name
   functions returning a `Flow` `observe…` (`observeSavedMealIds()`); `get…` is for one-shot
   reads. Conversions (`toMealModels()`) and builders (`ioFlow { }`) are exempt.
@@ -100,8 +102,12 @@ it.
   (`NavigationUtils.kt`).
 - **Files**: end every file with exactly one newline (`.editorconfig` sets
   `insert_final_newline = true`).
-- **Early returns**: prefer guard clauses over wrapping the main logic in a condition: put
-  `if (…) return`, then an empty line, then the rest.
+- **Ifs**: prefer guard clauses over wrapping the main logic in a condition: put
+  `if (…) return`, then an empty line, then the rest. Write an `if` without braces only for a
+  one-line jump (`return`, `throw`, `break`, `continue`); put any other statement in a braced
+  block. Put an empty line after both, unless the enclosing block ends there or another guard
+  follows. An `if … else` used as a value is exempt: keep it on one line if it fits, otherwise
+  brace both branches.
 - **Trailing commas**: put one after the last item of multiline parameter and argument lists,
   collection literals and `when` conditions.
 - **Logging**: inject `Logger` (`core:common`) instead of using `android.util.Log` or `println`;
@@ -119,8 +125,9 @@ it.
   libraries, plugins) in `kebab-case` (`compose-bom`), not camelCase.
 - **Formatting**: follow the Kotlin coding conventions; keep lines (code and Markdown) within 100
   characters.
-- **Comments**: only where the intent is unclear or the code is complex. Don't comment code that
-  explains itself.
+- **Comments**: only where the code can't explain itself: a non-obvious why (a workaround, a
+  platform quirk, a guard that looks redundant) or complex logic. Never restate what the code
+  does.
 - **Enums**:
   - Entries follow the opening line directly (no empty line), one per line, in `PascalCase`, and
     are documented in the enum's KDoc.
@@ -140,8 +147,15 @@ it.
   - Declare test data and fakes inside the test class: properties at the top, fakes as nested
     `private class`es at the bottom. Move them to `core:testing` once another test class needs
     them, and depend on it only via `testImplementation(projects.core.testing)`.
+  - Name `@BeforeTest`/`@Before` functions `setup` and `@AfterTest`/`@After` functions
+    `teardown`, not `setUp`/`tearDown`.
+  - In `@BeforeTest`/`@Before` functions, separate mock creation (`mockk`, `mockkStatic`),
+    stubbing (`every`, `coEvery`) and other setup with empty lines. A
+    `mockk { every { … } }` initializer stays one block. Undo every `mockkStatic` with
+    `unmockkStatic` in `@AfterTest`/`@After`.
 - **Commits**: one commit per issue or refactoring, each building and passing tests;
   put refactorings and test infrastructure in their own commits before the fix that uses them.
+  Keep the issue number out of the headline; see Issues.
 
 ## Build & Verify
 
@@ -192,6 +206,8 @@ Planned work, bugs and the backlog live in GitHub Issues and
 - Reference the issue in the PR description (`Closes #<n>`, or `Refs #<n>` for partial work), so it
   closes on merge. Don't close issues by hand or post findings to them unless asked; report
   findings to the owner instead.
+- Name the branch `<type>/<n>-<slug>` (`feature/142-tab-reselect`) when it solves an issue; the
+  PR description is the source of truth for the link. Commit headlines don't mention issues.
 - Never create, edit, close or comment on issues, or change project fields, without the owner's
   confirmation.
 
