@@ -27,14 +27,14 @@ class HomeRepository(
         this.logger.info("Uses ${apiService::class.simpleName}")
     }
 
-    suspend fun getRandomMeal(): MealDetailsModel? {
-        randomMealResponse?.let { return it }
+    suspend fun getDailySpecial(): MealDetailsModel? {
+        dailySpecialResponse?.let { return it }
 
-        randomMealResponse = withIOResultOrNull {
-            apiService.getRandomMeal().items.firstOrNull()?.toMealDetailsModel()
+        dailySpecialResponse = withIOResultOrNull {
+            apiService.getDailySpecial().items.firstOrNull()?.toMealDetailsModel()
         }
 
-        return randomMealResponse
+        return dailySpecialResponse
     }
 
     suspend fun getCategories(): List<CategoryModel> {
@@ -63,7 +63,7 @@ class HomeRepository(
 
         // Temporary solution for caching the data
         // TODO Use database or other cleaner option
-        private var randomMealResponse: MealDetailsModel? = null
+        private var dailySpecialResponse: MealDetailsModel? = null
         private var categoriesResponse: List<CategoryModel> = emptyList()
         private var regionsResponse: List<RegionModel> = emptyList()
     }

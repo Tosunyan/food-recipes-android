@@ -62,7 +62,7 @@ class HomeScreen : Tab {
 
         Content(
             gridState = gridState,
-            dailySpecial = viewModel.randomMeal.collectAsState().value,
+            dailySpecial = viewModel.dailySpecial.collectAsState().value,
             categories = viewModel.categories.collectAsState().value,
             regions = viewModel.regions.collectAsState().value,
             onDailySpecialClick = {

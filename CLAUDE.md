@@ -58,7 +58,7 @@ it.
   `viewModelOf(::XViewModel)` in `MainModule`.
   Use the `_x` / `x = _x.asStateFlow()` pair only when `x` exposes `_x` as is. When the public
   state is derived (`combine(…).stateIn(…)`), name the private source after what it holds
-  (`searchResults`, `loadedRandomMeal`), without `_`.
+  (`searchResults`, `loadedDailySpecial`), without `_`.
 - **Repositories**: implement `DispatcherScope`, take `DispatcherProvider` in the constructor, and
   wrap IO with `withIOResultOrNull` / `withIOResultOrDefault` / `ioFlow`. Register with `singleOf`
   in `RepositoryModule`.
