@@ -23,6 +23,10 @@ class HomeRepository(
 
     private val logger = logger.tagged(this)
 
+    private var dailySpecialResponse: MealDetailsModel? = null
+    private var categoriesResponse: List<CategoryModel> = emptyList()
+    private var regionsResponse: List<RegionModel> = emptyList()
+
     init {
         this.logger.info("Uses ${apiService::class.simpleName}")
     }
@@ -57,14 +61,5 @@ class HomeRepository(
         }
 
         return regionsResponse
-    }
-
-    companion object {
-
-        // Temporary solution for caching the data
-        // TODO Use database or other cleaner option
-        private var dailySpecialResponse: MealDetailsModel? = null
-        private var categoriesResponse: List<CategoryModel> = emptyList()
-        private var regionsResponse: List<RegionModel> = emptyList()
     }
 }
