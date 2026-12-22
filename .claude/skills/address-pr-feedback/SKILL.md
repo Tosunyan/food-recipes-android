@@ -148,11 +148,12 @@ If every finding was skipped (nothing to commit), skip sections 6 and 7 and go t
 
 ## 7. Push
 
-Before pushing, change nothing on the PR. If a committed fix changes device-visible behavior,
-capture fresh evidence of the committed state into the branch's evidence directory
-(`open-pull-request`, "Evidence"); `implement-code` already did this in its step 6. Without a
-device on a ready-for-review PR (`isDraft` false), hold the push, or name the draft conversion
-of step 4 in the push confirmation.
+Before pushing, change nothing on the PR. If a committed fix is device-verifiable
+(`CONTRIBUTING.md`, "Device Verification"), capture fresh evidence of the committed state into
+the branch's evidence directory (`open-pull-request`, "Evidence"; define `evidence` there once
+before using it here); `implement-code` already did this in its step 6. Without a device, hold
+the push, or name the stale-evidence reset of step 4 (including the draft conversion on a
+ready-for-review PR, `isDraft` false) in the push confirmation.
 
 1. Find the remote matching the PR head repository (`headRepository`): compare the `git remote -v`
    URLs and check the actual push URLs (`git remote get-url --push --all <remote>`), which can
@@ -165,10 +166,13 @@ of step 4 in the push confirmation.
 3. `git fetch <push-url> <headRefName>`, show `git --no-pager log --oneline FETCH_HEAD..HEAD`, ask
    for explicit confirmation, then `git push <remote> HEAD:<headRefName>`.
 4. Only for the no-device case above, and only after steps 1–2 passed, the user confirmed and the
-   push succeeded: run `mkdir -p "$evidence"`, convert the PR to a draft
-   (`gh pr ready <n> -R <owner>/<repo> --undo`) and edit its body like **Updating Evidence** in
-   `open-pull-request` (`gh pr edit <n> -R <owner>/<repo> --body-file "$evidence/body.md"`): set
-   the pending Verification line and clear the stale items under **Evidence**.
+   push succeeded: define `evidence` as in `open-pull-request` ("Evidence") and run
+   `mkdir -p "$evidence"`. On a ready-for-review PR convert it to a draft
+   (`gh pr ready <n> -R <owner>/<repo> --undo`; skip this for a draft). Edit the body like
+   **Updating Evidence** in `open-pull-request`
+   (`gh pr edit <n> -R <owner>/<repo> --body-file "$evidence/body.md"`): set the pending
+   Verification line and clear the stale items under **Evidence**, also on a draft. If the
+   conversion or the edit fails, report it and retry before replying.
 
 ## 8. Reply And Resolve
 

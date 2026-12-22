@@ -112,8 +112,9 @@ afterwards.
 - Run each measurement at least twice. Change one variable per experiment (e.g. remove
   `animateItem()`), measure, and revert if it doesn't help.
 - For the PR evidence (`CONTRIBUTING.md`), record the same scripted swipes with the profile bars
-  on (`adb shell setprop debug.hwui.profile visual_bars`, relaunch; afterwards reset it to
-  `false` and relaunch), before and after. Bars add draw cost, so do this in separate runs from
+  on (note `adb shell getprop debug.hwui.profile` first, then
+  `adb shell setprop debug.hwui.profile visual_bars` and relaunch; afterwards restore the noted
+  value and relaunch), before and after. Bars add draw cost, so do this in separate runs from
   the measurements.
 
 ## 3. Fix

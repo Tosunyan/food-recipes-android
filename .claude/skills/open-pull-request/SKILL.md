@@ -69,7 +69,8 @@ Keep it short; an automated summary (CodeRabbit) is added to the PR separately. 
 
 Keep the evidence and the PR body file in the branch's evidence directory (`<root>` as in
 `manage-worktrees`; `<branch-dir>` the branch with every character outside `[A-Za-z0-9._-]`
-replaced by `-`, e.g. `feature/142-tab-reselect` → `feature-142-tab-reselect`):
+percent-encoded, so no two branches share a directory, e.g. `feature/142-tab-reselect` →
+`feature%2F142-tab-reselect`):
 
 ```bash
 evidence="<root>-worktrees/.evidence/<branch-dir>"; mkdir -p "$evidence"
@@ -118,7 +119,8 @@ When the PR requires device evidence and `gh` is unavailable, the body must not 
 references: leave **Evidence** empty, open the PR as a draft and give the user the evidence paths
 to drag and drop into it before marking it ready. Exempt PRs may open ready for review.
 
-Then read the body back (`gh pr view <n> --json body --jq .body`) and check:
+Then read the body back (`gh pr view <n> --json body --jq .body`; without `gh`, have the user
+check the body in the browser) and check:
 
 - every evidence file appears as a `https://github.com/user-attachments/assets/` URL under
   **Evidence**, and no `./` reference is left;
@@ -129,7 +131,8 @@ If a check fails, or uploads failed (`gh` exits non-zero but prints the PR URL),
 confirms a drag-and-drop upload.
 
 To mark a draft ready, add the evidence with **Updating Evidence**, replacing the pending
-Verification line in the same edit, then ask for confirmation before `gh pr ready <n>`.
+Verification line in the same edit, then ask for confirmation before `gh pr ready <n>` (without
+`gh`, the user marks it ready in the browser).
 
 Finish by sharing the PR URL.
 

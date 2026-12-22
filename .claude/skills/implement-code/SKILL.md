@@ -99,7 +99,8 @@ re-run step 3 for substantial changes. Don't start implementing before approval.
 - The implementer reports what it did, deviations from the plan with reasons, blockers and open
   questions. Don't let it silently expand scope; extra findings go to the summary instead.
 - For device bugs and performance work, after the implementer finishes, repeat the reproduction
-  from `investigate-issue` step 4 on the branch (compare with the baseline), then run only the
+  from `investigate-issue` step 4 on the branch (compare with the baseline; without a device,
+  skip it and carry the unverified status into the summary and the draft PR), then run only the
   device and temp-file items of its step 5 (restore device settings, delete recordings from
   `/sdcard` and temp files; keep the evidence directory). Don't commit or edit the issue yet,
   and only then start the review gate.
