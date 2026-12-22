@@ -22,7 +22,7 @@ class HomeViewModelTest {
     private val savedMealsRepository = FakeSavedMealsRepository()
 
     private val homeRepository = mockk<HomeRepository> {
-        coEvery { getRandomMeal() } returns MealDetailsModel(id = mealId)
+        coEvery { getDailySpecial() } returns MealDetailsModel(id = mealId)
         coEvery { getCategories() } returns emptyList()
         coEvery { getRegions() } returns emptyList()
     }
@@ -32,15 +32,15 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `randomMeal updates the saved status when saved IDs change`() {
+    fun `dailySpecial updates the saved status when saved IDs change`() {
         runTest(mainDispatcherRule.testDispatcher) {
-            backgroundScope.launch { viewModel.randomMeal.collect {} }
+            backgroundScope.launch { viewModel.dailySpecial.collect {} }
             savedMealsRepository.savedMealIds.emit(emptySet())
-            assertEquals(false, viewModel.randomMeal.value?.isSaved)
+            assertEquals(false, viewModel.dailySpecial.value?.isSaved)
 
             savedMealsRepository.savedMealIds.emit(setOf(mealId))
 
-            assertEquals(true, viewModel.randomMeal.value?.isSaved)
+            assertEquals(true, viewModel.dailySpecial.value?.isSaved)
         }
     }
 }

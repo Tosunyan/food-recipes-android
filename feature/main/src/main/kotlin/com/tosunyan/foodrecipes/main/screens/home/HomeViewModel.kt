@@ -11,6 +11,7 @@ import com.tosunyan.foodrecipes.model.RegionModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -20,10 +21,10 @@ class HomeViewModel(
     private val savedMealsRepository: SavedMealsRepository,
 ) : ViewModel() {
 
-    private val loadedRandomMeal = MutableStateFlow<MealDetailsModel?>(null)
-    val randomMeal: StateFlow<MealDetailsModel?> =
+    private val loadedDailySpecial = MutableStateFlow<MealDetailsModel?>(null)
+    val dailySpecial: StateFlow<MealDetailsModel?> =
         combine(
-            loadedRandomMeal,
+            loadedDailySpecial,
             savedMealsRepository.observeSavedMealIds(),
         ) { meal, savedIds ->
             meal?.copy(isSaved = meal.id in savedIds)
@@ -33,8 +34,11 @@ class HomeViewModel(
             initialValue = null,
         )
 
-    val categories = MutableStateFlow<List<CategoryModel>>(emptyList())
-    val regions = MutableStateFlow<List<RegionModel>>(emptyList())
+    private val _categories = MutableStateFlow<List<CategoryModel>>(emptyList())
+    val categories = _categories.asStateFlow()
+
+    private val _regions = MutableStateFlow<List<RegionModel>>(emptyList())
+    val regions = _regions.asStateFlow()
 
     init {
         loadContent()
@@ -49,17 +53,17 @@ class HomeViewModel(
     // Loaded together so that sections don't appear one by one and push each other down
     private fun loadContent() {
         viewModelScope.launch {
-            val randomMealDeferred = async { homeRepository.getRandomMeal() }
+            val dailySpecialDeferred = async { homeRepository.getDailySpecial() }
             val categoriesDeferred = async { homeRepository.getCategories() }
             val regionsDeferred = async { homeRepository.getRegions() }
 
-            val loadedMeal = randomMealDeferred.await()
+            val loadedMeal = dailySpecialDeferred.await()
             val loadedCategories = categoriesDeferred.await()
             val loadedRegions = regionsDeferred.await()
 
-            loadedRandomMeal.value = loadedMeal
-            categories.value = loadedCategories
-            regions.value = loadedRegions
+            loadedDailySpecial.value = loadedMeal
+            _categories.value = loadedCategories
+            _regions.value = loadedRegions
         }
     }
 }
