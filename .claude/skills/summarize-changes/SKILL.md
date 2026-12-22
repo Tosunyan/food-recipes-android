@@ -21,8 +21,8 @@ Keep it scannable; no filler.
 2. **What changed** — grouped by module or concern, with key files. Mention behavior changes, new
    dependencies and Room/API changes explicitly.
 3. **Commits** — hash and headline of each local commit, and whether they are pushed.
-4. **Verification** — what was compiled/tested and the result; what was *not* verified (e.g. not run
-   on a device) so the user knows what to check manually.
+4. **Verification** — what was compiled/tested and the result; the device evidence kept for the
+   PR (paths) or why there is none; what was *not* verified, so the user can check it manually.
 5. **Review** — rounds run, findings fixed, findings waived or still open, final verdict of each
    reviewer.
 6. **Deviations from the plan** — what differs and why.
