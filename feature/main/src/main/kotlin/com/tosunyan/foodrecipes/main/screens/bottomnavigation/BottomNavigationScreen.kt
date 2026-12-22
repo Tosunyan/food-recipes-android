@@ -13,16 +13,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.tab.CurrentTab
 import cafe.adriel.voyager.navigator.tab.TabNavigator
@@ -31,15 +32,19 @@ import com.inconceptlabs.designsystem.theme.AppTheme
 import com.inconceptlabs.designsystem.theme.attributes.KeyColor
 import com.tosunyan.foodrecipes.main.R
 import com.tosunyan.foodrecipes.ui.utils.launchAppLinksSettings
+import org.koin.compose.viewmodel.koinViewModel
 
 class BottomNavigationScreen : Screen {
 
     @Composable
     override fun Content() {
         val context = LocalContext.current
-        val viewModel = viewModel<BottomNavigationViewModel>()
+        val viewModel = koinViewModel<BottomNavigationViewModel>()
 
         val screenState by viewModel.screenState.collectAsState()
+        val onTabReselectionHandled = remember(viewModel) {
+            viewModel::onTabReselectionHandled
+        }
         val statusBarsPaddingOrDefault =
             if (screenState.showAppLinkNotification) Modifier else Modifier.statusBarsPadding()
 
@@ -65,7 +70,14 @@ class BottomNavigationScreen : Screen {
             Box(modifier = Modifier.weight(1f)) {
                 TabNavigator(tab = screenState.selectedItem) {
                     it.current = screenState.selectedItem
-                    CurrentTab()
+
+                    val tabReselectionState = TabReselectionState(
+                        reselection = screenState.tabReselection,
+                        onHandled = onTabReselectionHandled,
+                    )
+                    CompositionLocalProvider(LocalTabReselection provides tabReselectionState) {
+                        CurrentTab()
+                    }
                 }
             }
 

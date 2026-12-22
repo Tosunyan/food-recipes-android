@@ -1,11 +1,13 @@
 package com.tosunyan.foodrecipes.main.components.meals
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -21,15 +23,15 @@ fun MealDetailsList(
     meals: List<MealDetailsModel>,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = defaultPadding,
+    lazyListState: LazyListState = rememberLazyListState(),
     onItemClick: (MealDetailsModel) -> Unit = { },
     onSaveIconClick: (MealDetailsModel) -> Unit = { },
 ) {
-    val lazyListState = rememberLazyListState()
     val focusManager = LocalFocusManager.current
 
     val spacing = 12.dp
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(lazyListState) {
         lazyListState.interactionSource.interactions.collect {
             focusManager.clearFocus()
         }
@@ -45,18 +47,20 @@ fun MealDetailsList(
             key = MealDetailsModel::id,
             items = meals,
         ) {
-            MealDetailsItem(
-                item = it,
-                modifier = Modifier
-                    .animateItem()
-                    .fillMaxWidth(),
-                onClick = onItemClick,
-                onSaveIconClick = onSaveIconClick
-            )
+            Column(
+                modifier = Modifier.animateItem(),
+            ) {
+                MealDetailsItem(
+                    item = it,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onItemClick,
+                    onSaveIconClick = onSaveIconClick,
+                )
 
-            Divider(
-                modifier = Modifier.padding(top = spacing)
-            )
+                Divider(
+                    modifier = Modifier.padding(top = spacing),
+                )
+            }
         }
     }
 }
