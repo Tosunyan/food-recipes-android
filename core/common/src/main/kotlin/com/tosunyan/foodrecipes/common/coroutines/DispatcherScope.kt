@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalContracts::class)
-
 package com.tosunyan.foodrecipes.common.coroutines
 
 import kotlinx.coroutines.CancellationException
@@ -11,7 +9,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
-import kotlin.contracts.ExperimentalContracts
 
 interface DispatcherScope {
 
@@ -20,16 +17,15 @@ interface DispatcherScope {
 
 /**
  * Executes a block on the [Dispatchers.IO] and returns a
- * [Result] wrapping either the success value or caught exception.
+ * [Result] wrapping either the success value or caught exception, including
+ * failures of child coroutines. A [CancellationException] is rethrown.
  */
 suspend inline fun <T> DispatcherScope.withIOScope(
-    crossinline block: suspend CoroutineScope.() -> T
+    crossinline block: suspend CoroutineScope.() -> T,
 ): Result<T> {
-    return withContext(dispatcherProvider.IO) {
-        this@withIOScope
-            .runCatching { block() }
-            .onFailure { it.printStackTraceAndRethrow() }
-    }
+    return runCatching {
+        withContext(dispatcherProvider.IO) { block() }
+    }.onFailure(Throwable::printStackTraceAndRethrow)
 }
 
 /**
@@ -37,7 +33,7 @@ suspend inline fun <T> DispatcherScope.withIOScope(
  * returns the result or null if an exception occurs.
  */
 suspend inline fun <T> DispatcherScope.withIOResultOrNull(
-    crossinline block: suspend CoroutineScope.() -> T
+    crossinline block: suspend CoroutineScope.() -> T,
 ): T? {
     return withIOScope(block).getOrNull()
 }
@@ -48,7 +44,7 @@ suspend inline fun <T> DispatcherScope.withIOResultOrNull(
  */
 suspend inline fun <T> DispatcherScope.withIOResultOrDefault(
     defaultValue: T,
-    crossinline block: suspend CoroutineScope.() -> T
+    crossinline block: suspend CoroutineScope.() -> T,
 ): T {
     return withIOScope(block).getOrDefault(defaultValue)
 }
