@@ -1,14 +1,16 @@
 package com.tosunyan.foodrecipes.main.deeplink
 
 import android.content.Intent
-import android.net.Uri
+
+private val Intent.isLaunchedFromHistory: Boolean
+    get() = flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
 
 /**
  * Turns `ACTION_VIEW` intents into deep link events. The intent's data is cleared once captured,
  * so the same intent never produces the event twice.
  */
 internal class DeepLinkIntentAdapter(
-    private val deepLinks: EventBuffer<Uri>,
+    private val deepLinks: EventBuffer<DeepLink>,
 ) {
 
     /**
@@ -16,25 +18,23 @@ internal class DeepLinkIntentAdapter(
      * restored or relaunched from Recents, because the system then replays the original intent.
      */
     fun onInitialIntent(intent: Intent, hasSavedState: Boolean) {
-        handle(intent, isReplay = hasSavedState || isLaunchedFromHistory(intent))
+        captureDeepLink(intent, isReplay = hasSavedState || intent.isLaunchedFromHistory)
     }
 
     /** Handles an intent delivered to the running activity, unless it's replayed from Recents. */
     fun onNewIntent(intent: Intent) {
-        handle(intent, isReplay = isLaunchedFromHistory(intent))
+        captureDeepLink(intent, isReplay = intent.isLaunchedFromHistory)
     }
 
-    private fun handle(intent: Intent, isReplay: Boolean) {
+    private fun captureDeepLink(intent: Intent, isReplay: Boolean) {
         if (intent.action != Intent.ACTION_VIEW) return
 
         val uri = intent.data ?: return
+
         intent.data = null
         if (isReplay) return
 
-        check(deepLinks.send(uri)) { "Deep link buffer is closed" }
-    }
-
-    private fun isLaunchedFromHistory(intent: Intent): Boolean {
-        return intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        val isSent = deepLinks.send(DeepLink(uri))
+        check(isSent) { "Deep link buffer is closed" }
     }
 }

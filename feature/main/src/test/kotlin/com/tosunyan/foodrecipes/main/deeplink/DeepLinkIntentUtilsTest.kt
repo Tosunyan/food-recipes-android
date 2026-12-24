@@ -19,7 +19,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class DeepLinkProducerTest {
+class DeepLinkIntentUtilsTest {
 
     private val initialUri = mockk<Uri>()
     private val newUri = mockk<Uri>()
@@ -46,30 +46,34 @@ class DeepLinkProducerTest {
     }
 
     @Test
-    fun `init sends the link when the initial intent has one`() {
+    fun `registerDeepLinkIntents sends the link when the initial intent has one`() {
         runTest {
-            DeepLinkProducer(activity, viewModel, hasSavedState = false)
+            activity.registerDeepLinkIntents(viewModel = viewModel, hasSavedState = false)
 
-            assertEquals(listOf(initialUri), sentLinks())
+            assertEquals(listOf(DeepLink(initialUri)), sentLinks())
         }
     }
 
     @Test
-    fun `init forwards new intents to the activity and sends their links`() {
+    fun `registerDeepLinkIntents forwards a new intent and sends its link when it arrives`() {
         runTest {
             val newIntent = viewIntent(newUri)
-            DeepLinkProducer(activity, viewModel, hasSavedState = true)
+            activity.registerDeepLinkIntents(viewModel = viewModel, hasSavedState = true)
 
             intentListener.captured.accept(newIntent)
 
             verify(exactly = 1) { activity.intent = newIntent }
-            assertEquals(listOf(newUri), sentLinks())
+            assertEquals(listOf(DeepLink(newUri)), sentLinks())
         }
     }
 
     @Test
-    fun `init removes the new intent listener when the activity is destroyed`() {
-        DeepLinkProducer(activity, viewModel, hasSavedState = false)
+    fun `registerDeepLinkIntents removes the new intent listener when the activity is destroyed`() {
+        activity.registerDeepLinkIntents(viewModel = viewModel, hasSavedState = false)
+
+        lifecycleObserver.captured.onStateChanged(lifecycleOwner, Lifecycle.Event.ON_STOP)
+
+        verify(exactly = 0) { activity.removeOnNewIntentListener(any()) }
 
         lifecycleObserver.captured.onStateChanged(lifecycleOwner, Lifecycle.Event.ON_DESTROY)
 
@@ -90,9 +94,9 @@ class DeepLinkProducerTest {
         }
     }
 
-    private suspend fun sentLinks(): List<Uri> {
-        viewModel.deepLinks.close()
+    private suspend fun sentLinks(): List<DeepLink> {
+        viewModel.pendingDeepLinks.close()
 
-        return viewModel.deepLinks.events.toList()
+        return viewModel.deepLinks.toList()
     }
 }

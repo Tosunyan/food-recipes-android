@@ -15,7 +15,7 @@ class DeepLinkIntentAdapterTest {
 
     private val uri = mockk<Uri>()
 
-    private val buffer = EventBuffer<Uri>()
+    private val buffer = EventBuffer<DeepLink>()
     private val adapter = DeepLinkIntentAdapter(buffer)
 
     @Test
@@ -23,9 +23,9 @@ class DeepLinkIntentAdapterTest {
         runTest {
             val intent = viewIntent()
 
-            adapter.onInitialIntent(intent, hasSavedState = false)
+            adapter.onInitialIntent(intent = intent, hasSavedState = false)
 
-            assertEquals(listOf(uri), sentLinks())
+            assertEquals(listOf(DeepLink(uri)), sentLinks())
             verify(exactly = 1) { intent.setData(null) }
         }
     }
@@ -35,7 +35,7 @@ class DeepLinkIntentAdapterTest {
         runTest {
             val intent = viewIntent()
 
-            adapter.onInitialIntent(intent, hasSavedState = true)
+            adapter.onInitialIntent(intent = intent, hasSavedState = true)
 
             assertEquals(emptyList(), sentLinks())
             verify(exactly = 1) { intent.setData(null) }
@@ -47,7 +47,7 @@ class DeepLinkIntentAdapterTest {
         runTest {
             val intent = viewIntent(flags = Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
 
-            adapter.onInitialIntent(intent, hasSavedState = false)
+            adapter.onInitialIntent(intent = intent, hasSavedState = false)
 
             assertEquals(emptyList(), sentLinks())
             verify(exactly = 1) { intent.setData(null) }
@@ -59,7 +59,7 @@ class DeepLinkIntentAdapterTest {
         runTest {
             val intent = viewIntent(action = Intent.ACTION_MAIN)
 
-            adapter.onInitialIntent(intent, hasSavedState = false)
+            adapter.onInitialIntent(intent = intent, hasSavedState = false)
 
             assertEquals(emptyList(), sentLinks())
             verify(exactly = 0) { intent.setData(any()) }
@@ -86,7 +86,7 @@ class DeepLinkIntentAdapterTest {
             adapter.onNewIntent(intent)
             adapter.onNewIntent(intent)
 
-            assertEquals(listOf(uri), sentLinks())
+            assertEquals(listOf(DeepLink(uri)), sentLinks())
             verify(exactly = 1) { intent.setData(null) }
         }
     }
@@ -128,7 +128,7 @@ class DeepLinkIntentAdapterTest {
         }
     }
 
-    private suspend fun sentLinks(): List<Uri> {
+    private suspend fun sentLinks(): List<DeepLink> {
         buffer.close()
 
         return buffer.events.toList()

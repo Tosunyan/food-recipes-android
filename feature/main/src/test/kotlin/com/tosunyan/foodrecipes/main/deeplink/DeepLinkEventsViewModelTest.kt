@@ -11,17 +11,17 @@ import kotlin.test.assertFalse
 
 class DeepLinkEventsViewModelTest {
 
-    private val uri = mockk<Uri>()
+    private val deepLink = DeepLink(mockk<Uri>())
 
     private val store = ViewModelStore()
 
     @Test
-    fun `clearing the store closes the deep link buffer`() {
+    fun `onCleared closes the deep link buffer when the store is cleared`() {
         val factory = viewModelFactory { initializer { DeepLinkEventsViewModel() } }
         val viewModel = ViewModelProvider.create(store, factory)[DeepLinkEventsViewModel::class]
 
         store.clear()
 
-        assertFalse(viewModel.deepLinks.send(uri))
+        assertFalse(viewModel.pendingDeepLinks.send(deepLink))
     }
 }
