@@ -130,7 +130,7 @@ it.
   does.
 - **Enums**:
   - Entries follow the opening line directly (no empty line), one per line, in `PascalCase`, and
-    are documented in the enum's KDoc.
+    are documented in the enum's KDoc unless the entry name explains itself (`Handled`).
   - Put a trailing comma after the last entry; if the enum has members, end the entries with a
     `;` on its own line.
 - **Tests**:
