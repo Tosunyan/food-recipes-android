@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 internal class EventBuffer<T> {
 
     private val _events = Channel<T>(Channel.UNLIMITED)
-
     val events: Flow<T> = _events.receiveAsFlow()
 
     /** Returns `false` if the event was dropped because the buffer is closed. */
