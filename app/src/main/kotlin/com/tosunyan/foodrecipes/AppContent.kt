@@ -6,20 +6,22 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.transitions.SlideTransition
+import com.tosunyan.foodrecipes.main.deeplink.DeepLink
+import com.tosunyan.foodrecipes.main.deeplink.DeepLinkEffect
 import com.tosunyan.foodrecipes.main.screens.bottomnavigation.BottomNavigationScreen
-import com.tosunyan.foodrecipes.main.utils.IntentHandler
 import com.tosunyan.foodrecipes.ui.theme.setThemedContent
+import kotlinx.coroutines.flow.Flow
 
-fun ComponentActivity.setAppContent() {
+internal fun ComponentActivity.setAppContent(deepLinks: Flow<DeepLink>) {
     setupEdgeToEdge()
 
     setThemedContent {
         Navigator(
-            screen = BottomNavigationScreen()
+            screen = BottomNavigationScreen(),
         ) {
             SlideTransition(navigator = it)
 
-            IntentHandler(navigator = it)
+            DeepLinkEffect(deepLinks = deepLinks, navigator = it)
         }
     }
 }

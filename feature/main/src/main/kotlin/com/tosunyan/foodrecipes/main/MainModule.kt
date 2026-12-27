@@ -1,5 +1,7 @@
 package com.tosunyan.foodrecipes.main
 
+import com.tosunyan.foodrecipes.main.deeplink.DeepLinkEventsViewModel
+import com.tosunyan.foodrecipes.main.deeplink.DeepLinkModule
 import com.tosunyan.foodrecipes.main.helpers.MealSharingHelper
 import com.tosunyan.foodrecipes.main.screens.bottomnavigation.BottomNavigationViewModel
 import com.tosunyan.foodrecipes.main.screens.home.HomeViewModel
@@ -12,12 +14,15 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val MainModule = module {
+    includes(DeepLinkModule)
+
     viewModelOf(::BottomNavigationViewModel)
     viewModelOf(::HomeViewModel)
     viewModelOf(::SearchViewModel)
     viewModelOf(::SavedMealsViewModel)
     viewModelOf(::MealsViewModel)
     viewModelOf(::MealDetailsViewModel)
+    viewModelOf(::DeepLinkEventsViewModel)
 
     singleOf(::MealSharingHelper)
 }

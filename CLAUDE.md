@@ -130,7 +130,7 @@ it.
   does.
 - **Enums**:
   - Entries follow the opening line directly (no empty line), one per line, in `PascalCase`, and
-    are documented in the enum's KDoc.
+    are documented in the enum's KDoc unless the entry name explains itself (`Handled`).
   - Put a trailing comma after the last entry; if the enum has members, end the entries with a
     `;` on its own line.
 - **Tests**:
@@ -242,7 +242,7 @@ This policy applies only to the skills that reference it; it adds no requirement
 ad-hoc tasks.
 
 - **Qualifying model**: the current Claude Opus or Fable model, or a comparable frontier model.
-  For example, Gemini 4 Argon qualifies and Sol 6.0 is mid-tier. These examples don't classify
+  For example, Gemini 4 Carbon qualifies and Sol 6.0 is mid-tier. These examples don't classify
   any other model.
 - **Frontier work**: substantive analysis, decisions, code review, implementation and fixes
   (blocking findings and nits alike) run on a qualifying model.
