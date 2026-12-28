@@ -208,8 +208,9 @@ Planned work, bugs and the backlog live in GitHub Issues and
 - Reference the issue in the PR description (`Closes #<n>`, or `Refs #<n>` for partial work), so it
   closes on merge. Don't close issues by hand or post findings to them unless asked; report
   findings to the owner instead.
-- Name the branch `<type>/<n>-<slug>` (`feature/142-tab-reselect`) when it solves an issue; the
-  PR description is the source of truth for the link. Commit headlines don't mention issues.
+- Name the branch `<type>/<n>/<slug>` (`feature/142/tab-reselect`) when it solves an issue; the
+  PR description is the source of truth for the link. This applies to new branches; keep existing
+  branch names. Commit headlines don't mention issues.
 - Never create, edit, close or comment on issues, or change project fields, without the owner's
   confirmation.
 

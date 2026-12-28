@@ -17,6 +17,8 @@ another session's checkout.
   `feature/foo` in the repository directory `food-recipes-android` that is
   `<repo-parent>/food-recipes-android-worktrees/feature-foo`. Work out `<root>` from
   `git worktree list`, because `../` differs when you run from inside a worktree.
+- Different branch names can map to the same path. Before creating a worktree, check whether the
+  path already exists; never reuse or overwrite it for another branch. Ask for a distinct path.
 
 ## 2. Create
 
