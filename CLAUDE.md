@@ -191,8 +191,9 @@ config changes need no test: compile them. Device verification follows `CONTRIBU
 - If IDE diagnostics or inspections can't be checked, say so. Never report "no warnings" unchecked.
 - Every branch of work gets a git worktree under `../food-recipes-android-worktrees/` relative to
   the main checkout (see `manage-worktrees`). The main checkout stays on `main` (or detached) and
-  is never switched. Verify the branch before every push. Clean up finished worktrees with
-  `manage-worktrees` at the start of a session.
+  is never switched. Commit verified changes on their worktree branch so they can be reviewed
+  against the base in the IDE; don't copy them to the main checkout. Verify the branch before
+  every push. Clean up finished worktrees with `manage-worktrees` at the start of a session.
 - Pull requests follow `CONTRIBUTING.md`: every device-verifiable change is verified on a
   device, and the PR carries image or video evidence (agent steps: `open-pull-request`).
 
