@@ -1,0 +1,17 @@
+# Project classifications, not a list of available models or tool-specific model IDs.
+# Unversioned families mean the vendor's current release; explicit versions take precedence.
+# Models outside these entries are unclassified and don't qualify for frontier work.
+
+[frontier]
+Claude = ["Opus", "Fable", "Mythos"]
+Gemini = ["Carbon", "Argon", "Neon"]
+GPT = ["Astra", "Sol"]
+
+[mid-tier]
+Claude = ["Sonnet"]
+GPT = ["6.0 Sol", "Terra"]
+
+[budget]
+Claude = ["Haiku"]
+GPT = ["Luna"]
+MAI = ["Code 2 Flash"]

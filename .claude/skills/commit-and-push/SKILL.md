@@ -11,8 +11,9 @@ description: >-
 
 - Never commit directly to `main`.
 - Naming: `feature/<short-kebab-name>`, `refactor/<name>` or `fix/<name>`. When the work solves an
-  issue, put its number first: `feature/<n>-<short-kebab-name>` (`gh issue develop <n> --name
-  <branch>` creates it linked to the issue).
+  issue, put its number in the middle path segment: `feature/<n>/<short-kebab-name>`
+  (`gh issue develop <n> --name <branch>` creates it linked to the issue).
+  Always include the slug; don't create a bare `<type>/<n>` branch.
 - Create a worktree for every branch of work with `manage-worktrees`: from the latest
   `origin/main`, or from `origin/<feature-branch>` when the work builds on code that exists only on
   an unmerged feature branch. Never switch branches in the main checkout. The parent branch must be

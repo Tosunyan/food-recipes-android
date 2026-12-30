@@ -19,11 +19,10 @@ This skill has two parts:
 Runs when the user asks for a review or when another skill (e.g. `implement-code`) invokes it; not
 automatically after ad-hoc changes or before commits.
 
-1. **Choose the panel** per the **Model Policy** in `CLAUDE.md`. Default: two independent
-   reviewers on qualifying models, preferably Opus and Gemini 4 Carbon. Ask the user before
-   replacing a default model, even with another qualifying one. A panel the user names (any size,
-   any models, e.g. 2 Opus + 1 Gemini) replaces the default and is kept exactly as named; never
-   replace a member silently. If a panel member isn't available, stop and ask.
+1. **Choose the panel** per the **Model Policy** in `CLAUDE.md`, resolving its default from
+   `.claude/models.toml`. A panel the user names (any size, any models) replaces the default and is
+   kept exactly as named; never replace a member silently. If a panel member isn't available, stop
+   and ask.
 2. **Spawn the panel in parallel** as separate subagents with fresh context. Every reviewer gets
    the same prompt:
    - the review target (local changes or PR number);

@@ -191,8 +191,9 @@ config changes need no test: compile them. Device verification follows `CONTRIBU
 - If IDE diagnostics or inspections can't be checked, say so. Never report "no warnings" unchecked.
 - Every branch of work gets a git worktree under `../food-recipes-android-worktrees/` relative to
   the main checkout (see `manage-worktrees`). The main checkout stays on `main` (or detached) and
-  is never switched. Verify the branch before every push. Clean up finished worktrees with
-  `manage-worktrees` at the start of a session.
+  is never switched. Commit verified changes on their worktree branch so they can be reviewed
+  against the base in the IDE; don't copy them to the main checkout. Verify the branch before
+  every push. Clean up finished worktrees with `manage-worktrees` at the start of a session.
 - Pull requests follow `CONTRIBUTING.md`: every device-verifiable change is verified on a
   device, and the PR carries image or video evidence (agent steps: `open-pull-request`).
 
@@ -208,8 +209,9 @@ Planned work, bugs and the backlog live in GitHub Issues and
 - Reference the issue in the PR description (`Closes #<n>`, or `Refs #<n>` for partial work), so it
   closes on merge. Don't close issues by hand or post findings to them unless asked; report
   findings to the owner instead.
-- Name the branch `<type>/<n>-<slug>` (`feature/142-tab-reselect`) when it solves an issue; the
-  PR description is the source of truth for the link. Commit headlines don't mention issues.
+- Name the branch `<type>/<n>/<slug>` (`feature/142/tab-reselect`) when it solves an issue; the
+  PR description is the source of truth for the link. This applies to new branches; keep existing
+  branch names. Commit headlines don't mention issues.
 - Never create, edit, close or comment on issues, or change project fields, without the owner's
   confirmation.
 
@@ -220,6 +222,7 @@ duplicates:
 
 - Skills: `.claude/skills/<name>/SKILL.md`. They describe processes, not versions, SDK levels or
   file lists that go stale; point to `CLAUDE.md` or the version catalog instead.
+- Model classifications: `.claude/models.toml` (see Model Policy).
 - Safe commands: `.claude/settings.json` registers a `PreToolUse` hook,
   `.claude/hooks/allow-safe-commands.sh`, that auto-approves an allowlist of single commands:
   `./gradlew` build/test/inspection tasks (no release assembly, `lintFix` or publishing), `git`
@@ -241,15 +244,24 @@ duplicates:
 This policy applies only to the skills that reference it; it adds no requirement for other
 ad-hoc tasks.
 
-- **Qualifying model**: the current Claude Opus or Fable model, or a comparable frontier model.
-  For example, Gemini 4 Carbon qualifies and Sol 6.0 is mid-tier. These examples don't classify
-  any other model.
+- **Qualifying model**: a model classified as `frontier` in `.claude/models.toml`. Models and
+  versions outside the listed scopes are unclassified; do not infer their category from a family
+  name or release date. Ask the owner before using one for frontier work. Update the catalog when
+  a classification changes, with the owner's confirmation.
+- **Resolution**: the catalog describes classifications, not availability or tool-specific IDs.
+  Check the exact model and version against the catalog and the current tool's available models
+  before using it. An unversioned family entry covers only the vendor's current release; an
+  explicit version entry takes precedence. Verify the current release with the vendor; if it
+  cannot be verified, ask the owner. Never assume a model is available because it is listed.
+- **Default review panel**: two independent reviewers on qualifying models from different vendors.
+  Select available models before spawning; if two different vendors are unavailable, stop and ask.
+  Once selected, don't replace a panel member without asking.
 - **Frontier work**: substantive analysis, decisions, code review, implementation and fixes
   (blocking findings and nits alike) run on a qualifying model.
 - **Coordinator**: the main agent does frontier work itself only if it knows that its own model
   qualifies. If its model is unknown or doesn't qualify, it delegates the work to a subagent on
   a qualifying model.
 - **No silent downgrade**: stop and ask the user if no qualifying model is available, or if any
-  default or user-named panel member is unavailable. Continue with another model only if the user
+  selected or user-named panel member is unavailable. Continue with another model only if the user
   explicitly changes the requirement.
 - A nonqualifying model may review only when the user explicitly names it.

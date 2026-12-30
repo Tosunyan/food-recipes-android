@@ -17,6 +17,8 @@ another session's checkout.
   `feature/foo` in the repository directory `food-recipes-android` that is
   `<repo-parent>/food-recipes-android-worktrees/feature-foo`. Work out `<root>` from
   `git worktree list`, because `../` differs when you run from inside a worktree.
+- Different branch names can map to the same path. Before creating a worktree, check whether the
+  path already exists; never reuse or overwrite it for another branch. Ask for a distinct path.
 
 ## 2. Create
 
@@ -31,8 +33,7 @@ another session's checkout.
 ## 3. Set Up
 
 Copy the git-ignored `local.properties` into the worktree, and `prod.properties` only if it
-exists. Never stage or commit them. Do all work from inside the worktree; never run `git switch`
-or `git checkout <branch>` in the main checkout.
+exists. Never stage or commit them. Do all work from inside the worktree.
 
 ## 4. No Automatic Removal
 
@@ -89,12 +90,12 @@ nothing. Any uncertainty means **keep and report**; never guess.
 
 ## 6. Reviewing A Ready Branch
 
-When work is ready, report the branch name, the worktree path and the commit list
-(`git --no-pager log --oneline origin/main..HEAD`). The owner reviews without changing any
-checkout:
+Commit verified changes on the worktree branch following `commit-and-push`. Don't copy task
+changes to the main checkout. When work is ready, report the branch name, the worktree path and
+the commit list (`git --no-pager log --oneline origin/main..HEAD`). The owner can review the branch:
 
 - in Android Studio's Git tool window: the branch popup, then "Compare with <base>" (works for
-  branches checked out in worktrees);
+  branches checked out in worktrees; the branch comparison shows committed changes);
 - by opening the worktree directory as its own project or window, when the branch must be run;
 - on GitHub, in the PR diff, once a PR exists.
 
