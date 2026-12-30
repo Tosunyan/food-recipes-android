@@ -11,11 +11,11 @@ It fetches data from [TheMealDB API](https://www.themealdb.com/api.php), allowin
 recipes by categories, regions, and more.
 
 <p>
-  <img width="180" alt="Home" src="./docs/screenshots/home.png"/>
-  <img width="180" alt="Search" src="./docs/screenshots/search.png"/>
-  <img width="180" alt="Saved Meals" src="./docs/screenshots/saved-meals.png"/>
-  <img width="180" alt="Category" src="./docs/screenshots/category.png"/>
-  <img width="180" alt="Meal Details" src="./docs/screenshots/meal-details.png"/>
+  <img width="200" alt="Home" src="./docs/screenshots/home.png"/>
+  <img width="200" alt="Search" src="./docs/screenshots/search.png"/>
+  <img width="200" alt="Saved Meals" src="./docs/screenshots/saved-meals.png"/>
+  <img width="200" alt="Category" src="./docs/screenshots/category.png"/>
+  <img width="200" alt="Meal Details" src="./docs/screenshots/meal-details.png"/>
 </p>
 
 
