@@ -69,8 +69,8 @@ Keep it short; an automated summary (CodeRabbit) is added to the PR separately. 
 
 Keep the evidence and the PR body file in the branch's evidence directory (`<root>` as in
 `manage-worktrees`; `<branch-dir>` the branch with every character outside `[A-Za-z0-9._-]`
-percent-encoded, so no two branches share a directory, e.g. `feature/142-tab-reselect` →
-`feature%2F142-tab-reselect`):
+percent-encoded, so no two branches share a directory, e.g. `feature/142/tab-reselect` →
+`feature%2F142%2Ftab-reselect`):
 
 ```bash
 evidence="<root>-worktrees/.evidence/<branch-dir>"; mkdir -p "$evidence"
