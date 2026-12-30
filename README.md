@@ -10,16 +10,13 @@ Android development using modern technologies and architectural patterns.
 It fetches data from [TheMealDB API](https://www.themealdb.com/api.php), allowing users to explore
 recipes by categories, regions, and more.
 
-<img width="180px" alt="Home"
-     src="https://github.com/user-attachments/assets/1035c150-7d4d-45f7-b4bf-d235aa08af9c"/>
-<img width="180px" alt="Search"
-     src="https://github.com/user-attachments/assets/4da3a93d-d495-4320-85b0-032850836812"/>
-<img width="180px" alt="Saved Meals"
-     src="https://github.com/user-attachments/assets/0b5ba10f-68b0-449d-88d4-a7f258ae82a7"/>
-<img width="180px" alt="Category"
-     src="https://github.com/user-attachments/assets/74f62409-7c75-4319-a2d3-afdc46e7f52f"/>
-<img width="180px" alt="Meal Details"
-     src="https://github.com/user-attachments/assets/d3c6558b-de5a-4655-801b-9207928ba8a3"/>
+<p>
+  <img width="200" alt="Home" src="./docs/screenshots/home.png"/>
+  <img width="200" alt="Search" src="./docs/screenshots/search.png"/>
+  <img width="200" alt="Saved Meals" src="./docs/screenshots/saved-meals.png"/>
+  <img width="200" alt="Category" src="./docs/screenshots/category.png"/>
+  <img width="200" alt="Meal Details" src="./docs/screenshots/meal-details.png"/>
+</p>
 
 
 ## Features
