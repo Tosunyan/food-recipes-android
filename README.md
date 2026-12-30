@@ -10,11 +10,13 @@ Android development using modern technologies and architectural patterns.
 It fetches data from [TheMealDB API](https://www.themealdb.com/api.php), allowing users to explore
 recipes by categories, regions, and more.
 
-<img width="180px" alt="Home" src="./docs/screenshots/home.png"/>
-<img width="180px" alt="Search" src="./docs/screenshots/search.png"/>
-<img width="180px" alt="Saved Meals" src="./docs/screenshots/saved-meals.png"/>
-<img width="180px" alt="Category" src="./docs/screenshots/category.png"/>
-<img width="180px" alt="Meal Details" src="./docs/screenshots/meal-details.png"/>
+<p>
+  <img width="130" alt="Home" src="./docs/screenshots/home.png"/>
+  <img width="130" alt="Search" src="./docs/screenshots/search.png"/>
+  <img width="130" alt="Saved Meals" src="./docs/screenshots/saved-meals.png"/>
+  <img width="130" alt="Category" src="./docs/screenshots/category.png"/>
+  <img width="130" alt="Meal Details" src="./docs/screenshots/meal-details.png"/>
+</p>
 
 
 ## Features
